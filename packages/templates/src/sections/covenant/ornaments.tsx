@@ -45,7 +45,7 @@ function CovenantCorner({ color, size = 60 }: OrnamentProps) {
 }
 
 /** Two fading gold rules around a small cross, with a blossom on each side. */
-function CrossDivider({ color, width = 220 }: DividerProps) {
+export function CrossDivider({ color, width = 220 }: DividerProps) {
   const g = svgId("cvd");
   const { mid } = goldStops(color);
   return (

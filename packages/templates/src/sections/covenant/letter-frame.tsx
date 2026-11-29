@@ -36,17 +36,3 @@ export function LetterFrame({ color, children }: { color: string; children: Reac
     </div>
   );
 }
-
-/** The small lotus under each letter heading. */
-export function LetterLotus({ color }: { color: string }) {
-  return (
-    <svg aria-hidden className="mx-auto my-3 block" width="92" height="36" viewBox="0 0 92 36" fill="none" stroke={color} strokeWidth="1.4" strokeLinejoin="round">
-      <path d="M46 3C52 9 54 13 53 18C58 14 66 15 66 23C66 30 56 32 46 32C36 32 26 30 26 23C26 15 34 14 39 18C38 13 40 9 46 3Z" />
-      <path d="M46 14C50 18 51 24 46 29C41 24 42 18 46 14Z" />
-      <path d="M4 18Q14 12 22 19Q18 29 11 28Q5 26 4 18Z" />
-      <path d="M88 18Q78 12 70 19Q74 29 81 28Q87 26 88 18Z" />
-      <circle cx="14" cy="21" r="2" />
-      <circle cx="78" cy="21" r="2" />
-    </svg>
-  );
-}

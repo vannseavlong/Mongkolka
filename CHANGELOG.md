@@ -2,6 +2,13 @@
 
 Merges to `main` across all projects, newest first. Tags: `[Web]`/`[API]`/`[Admin]`. Format and rules: `Tasks/README.md`.
 
+## 2026-11-30 · [API][Web] feat(guests): relationship, contact, invitation and expected-guest columns
+- Owner: SNLRLONG
+- Task: none (direct request)
+- Branch/PR: main (no PR), commit e879058
+- What changed: guests table gets relationship, contact_method, facebook, invitation_method, invitation_sent, people_invited and expected_guests; the Add/Edit guest dialog and the guest table in the couple app show them. seed-active-couples.ts gets a `--slug` option to seed one couple. The 351 guests of the Vutha & Sonita tracker were seeded into the vutha-sonita sheet only (seed file and xlsx are git-ignored: real client data)
+- Needs: `lsdb sync` and `sync-active-couples.ts guests --apply` run for the 4 active couples; couple deployed 2026-11-30; API (Render) pushed from main, deploy not verified. Guest table not checked in the browser or at 360px
+
 ## 2026-11-29 · [Web] feat(templates): Khmer invitation wording, editable title and greeting, guest form redirect
 - Owner: SNLRLONG
 - Task: none (direct request)

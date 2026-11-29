@@ -2,7 +2,7 @@
 export const strings = {
   en: {
     "khmer.dear": "Dear",
-    "khmer.invitation.heading": "Invitation",
+    "khmer.invitation.heading": "Wedding Invitation",
     "khmer.invitation.son": "Son",
     "khmer.invitation.daughter": "Daughter",
     "khmer.invitation.honor": "With great honour, we cordially invite",

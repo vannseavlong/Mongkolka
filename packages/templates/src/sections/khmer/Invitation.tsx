@@ -21,6 +21,9 @@ const SCRIPT = 'var(--font-script), "Great Vibes", cursive';
 
 type Lang = "en" | "kh";
 
+/** English titles use the plain body font (the skin's heading font can be a script that is hard to read). */
+const PLAIN_EN = { fontFamily: "inherit", fontStyle: "normal", fontSize: "1.05rem", letterSpacing: "0.02em", textTransform: "none", lineHeight: 1.6 } as const;
+
 /** The parents of one side, as the first lines of the card. */
 function Parents({ family }: { family: FamilyView | null }) {
   if (!family) return <div />;
@@ -81,7 +84,7 @@ function Block({ block, theme, withCrest, monogram, motion }: { block: Invitatio
         </div>
       )}
       {block.title && (
-        <p className="m-0 mb-3 text-base font-bold leading-loose" style={{ ...sk.heading(theme, block.lang), textWrap: "balance" }}>
+        <p className="m-0 mb-3 text-base font-bold leading-loose" style={{ ...sk.heading(theme, block.lang), ...(block.lang === "en" ? PLAIN_EN : null), textWrap: "balance" }}>
           {block.title}
         </p>
       )}
@@ -127,6 +130,11 @@ export function InvitationKhmer({ couple, theme, content }: InvitationKhmerProps
         <div key={block.lang}>
           {i > 0 && (
             <div aria-hidden className="mx-auto my-8 h-px w-24" style={{ backgroundImage: `linear-gradient(90deg, transparent, ${withAlpha(theme.accent_color, 0.75)}, transparent)` }} />
+          )}
+          {i > 0 && (
+            <h3 className="m-0 mb-4 font-bold" style={{ ...sk.heading(theme, block.lang), ...(block.lang === "en" ? PLAIN_EN : null), fontSize: "1.25rem" }}>
+              {textFor(block.lang, "khmer.invitation.heading")}
+            </h3>
           )}
           <Block block={block} theme={theme} withCrest={i === 0} monogram={view.monogram} motion={sk.motion} />
         </div>

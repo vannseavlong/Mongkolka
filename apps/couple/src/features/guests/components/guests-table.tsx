@@ -6,6 +6,6 @@ import { guestsColumns } from "./guests-columns";
 
 export function GuestsTable({ data }: { data: Guest[] }) {
   return (
-    <DataTable columns={guestsColumns} data={data} searchKey="name" searchPlaceholder="Filter by name…" />
+    <DataTable columns={guestsColumns} data={data} searchKey="name" searchPlaceholder="Filter by name…" pageSize={30} />
   );
 }

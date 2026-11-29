@@ -60,10 +60,10 @@ const Thread = (p: IconProps) => (
 );
 const Ring = (p: IconProps) => (
   <Line {...p}>
-    <circle cx="18" cy="31" r="10" />
-    <circle cx="31" cy="31" r="10" />
-    <path d="M26 13 31 7 36 13 31 21Z" />
-    <path d="M26 13H36" />
+    <circle cx="17.5" cy="31" r="10" />
+    <circle cx="30.5" cy="31" r="10" />
+    <path d="M19 13 24 7 29 13 24 21Z" />
+    <path d="M19 13H29" />
   </Line>
 );
 const Tea = (p: IconProps) => (

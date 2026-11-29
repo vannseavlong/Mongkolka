@@ -76,9 +76,14 @@ function WishList({ theme, data }: Pick<PageProps, "theme" | "data">) {
   const photos = new Map((data?.photos ?? []).map((p) => [p.photo_id, p]));
   const wishes = wishesWithWords(data);
   return (
-    <ul data-zoom-group className="m-0 mx-auto max-w-5xl list-none columns-1 gap-5 p-0 pt-2 sm:columns-2 lg:columns-3">
+    // Fixed-width tracks centred as a group: a few cards sit in the middle instead of leaving an empty column on the right.
+    <ul
+      data-zoom-group
+      className="m-0 mx-auto grid max-w-5xl list-none justify-center gap-5 p-0 pt-2"
+      style={{ gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 17rem), 17rem))", alignItems: "start" }}
+    >
       {wishes.map((w, i) => (
-        <li key={w.wish_id} className="mb-5 break-inside-avoid">
+        <li key={w.wish_id}>
           <WishCard theme={theme} wish={w} photo={w.photo_id ? photos.get(w.photo_id) : undefined} index={i} />
         </li>
       ))}

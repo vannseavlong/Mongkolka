@@ -19,13 +19,12 @@ import { Checkbox } from "@mongkolka/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@mongkolka/ui/select";
 import { Textarea } from "@mongkolka/ui/textarea";
 import { api, ApiError } from "@/lib/api";
-import { CONTACT_METHODS, GIFT_CURRENCIES, GIFT_STATUSES, GIFT_TYPES, GUEST_GROUPS, INVITATION_METHODS, type Guest } from "../data/schema";
+import { CONTACT_METHODS, GIFT_CURRENCIES, GIFT_STATUSES, GIFT_TYPES, INVITATION_METHODS, type Guest } from "../data/schema";
 
 const guestFormSchema = z.object({
   name: z.string().min(1, "Name is required"),
   telegram: z.string().optional(),
   phone: z.string().optional(),
-  group: z.enum(GUEST_GROUPS).optional(),
   plus_one: z.boolean(),
   plus_one_name: z.string().optional(),
   notes: z.string().optional(),
@@ -64,11 +63,11 @@ export function GuestsActionDialog({
       name: currentRow?.name ?? "",
       telegram: currentRow?.telegram ?? "",
       phone: currentRow?.phone ?? "",
-      group: currentRow?.group ?? undefined,
       plus_one: currentRow?.plus_one ?? false,
       plus_one_name: currentRow?.plus_one_name ?? "",
       notes: currentRow?.notes ?? "",
-      relationship: currentRow?.relationship ?? "",
+      // One column on the couple's tracker ("Relationship / Group"); a guest saved before it existed keeps its old group here.
+      relationship: currentRow?.relationship ?? currentRow?.group ?? "",
       contact_method: currentRow?.contact_method ?? undefined,
       facebook: currentRow?.facebook ?? "",
       invitation_method: currentRow?.invitation_method ?? undefined,
@@ -166,34 +165,10 @@ export function GuestsActionDialog({
             </div>
             <FormField
               control={form.control}
-              name="group"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Group</FormLabel>
-                  <Select value={field.value ?? ""} onValueChange={field.onChange}>
-                    <FormControl>
-                      <SelectTrigger className="w-full">
-                        <SelectValue placeholder="Choose…" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      {GUEST_GROUPS.map((g) => (
-                        <SelectItem key={g} value={g} className="capitalize">
-                          {g}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
               name="relationship"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Relationship</FormLabel>
+                  <FormLabel>Relationship / Group</FormLabel>
                   <FormControl>
                     <Input placeholder="e.g. Pa side, Sonita - Work" {...field} />
                   </FormControl>

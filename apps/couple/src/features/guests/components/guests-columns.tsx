@@ -21,21 +21,9 @@ export const guestsColumns: ColumnDef<Guest>[] = [
     ),
   },
   {
-    accessorKey: "group",
-    header: ({ column }) => <DataTableColumnHeader column={column} title="Group" />,
-    cell: ({ row }) =>
-      row.original.group ? (
-        <Badge variant="outline" className="capitalize">
-          {row.original.group}
-        </Badge>
-      ) : (
-        "—"
-      ),
-  },
-  {
     accessorKey: "relationship",
-    header: ({ column }) => <DataTableColumnHeader column={column} title="Relationship" />,
-    cell: ({ row }) => <span className="text-sm">{row.original.relationship || "—"}</span>,
+    header: ({ column }) => <DataTableColumnHeader column={column} title="Relationship / Group" />,
+    cell: ({ row }) => <span className="text-sm">{row.original.relationship || row.original.group || "—"}</span>,
   },
   {
     accessorKey: "phone",

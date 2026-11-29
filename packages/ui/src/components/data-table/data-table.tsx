@@ -31,6 +31,8 @@ export interface DataTableProps<TData, TValue> {
   searchKey?: string;
   searchPlaceholder?: string;
   filters?: DataTableFilterConfig[];
+  /** Rows per page to start with (10, 20, 30, 40 or 50); the reader can still change it. Defaults to 10. */
+  pageSize?: number;
 }
 
 /**
@@ -46,6 +48,7 @@ export function DataTable<TData, TValue>({
   searchKey,
   searchPlaceholder,
   filters,
+  pageSize,
 }: DataTableProps<TData, TValue>) {
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
   const [sorting, setSorting] = useState<SortingState>([]);
@@ -54,6 +57,7 @@ export function DataTable<TData, TValue>({
   const table = useReactTable({
     data,
     columns,
+    initialState: pageSize ? { pagination: { pageIndex: 0, pageSize } } : undefined,
     state: { sorting, columnFilters, columnVisibility },
     onColumnFiltersChange: setColumnFilters,
     onSortingChange: setSorting,

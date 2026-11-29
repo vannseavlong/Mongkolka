@@ -124,7 +124,7 @@ function PhotoGrid({ theme, data }: Pick<PageProps, "theme" | "data">) {
 function WallBody({ theme, data, status, onSubmit }: Pick<PageProps, "theme" | "data" | "status" | "onSubmit">) {
   const { t } = useLanguage();
   const { name } = useGuest();
-  const form = useGuestbookForm(name, onSubmit ?? (async () => ({ status: "pending" as const })));
+  const form = useGuestbookForm(name, onSubmit ?? (async () => ({ status: "pending" as const })), { quietReset: true });
   const hasPhotos = wallPhotos(data).length > 0;
   const hasWishes = wishesWithWords(data).length > 0;
   return (

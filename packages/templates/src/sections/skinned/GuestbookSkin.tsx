@@ -17,8 +17,8 @@ import { SkinGuestbookWall } from "./GuestbookSkinWall";
 export function SkinGuestbook({ theme, guestbook, onSubmit, photosHref, wishesHref }: GuestbookWallProps & { photosHref?: string; wishesHref?: string }) {
   const { t } = useLanguage();
   const { name: invitedName } = useGuest();
-  const form = useGuestbookForm(invitedName, onSubmit);
   const seeAllHref = wishesHref ?? photosHref;
+  const form = useGuestbookForm(invitedName, onSubmit, seeAllHref ? { redirectTo: seeAllHref } : undefined);
 
   return (
     <MediaSection theme={theme} id="guestbook" heading={t("grace.guestbook.heading")} intro={t("grace.guestbook.subheading")}>

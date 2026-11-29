@@ -112,7 +112,7 @@ const baseDictionary = {
     "gallery.page.count": "រូបភាព {n}",
     "section.details.heading": "ព័ត៌មានលម្អិត",
     "section.details.ceremony": "ពិធីមង្គលការ",
-    "section.details.reception": "ពិធីជប់លៀង",
+    "section.details.reception": "ពិសារភោជនាហារ",
     "section.details.dressCode": "ការស្លៀកពាក់",
     "section.rsvp.heading": "បញ្ជាក់ការចូលរួម",
     "section.rsvp.deadlinePrefix": "សូមឆ្លើយតបមុនថ្ងៃ",

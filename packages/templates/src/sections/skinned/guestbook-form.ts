@@ -14,6 +14,11 @@ type Phase = "idle" | "sending" | "done" | "error";
 export function useGuestbookForm(
   invitedName: string | null | undefined,
   onSubmit: (s: GuestbookSubmission) => Promise<GuestbookResult>,
+  /**
+   * What happens after a successful send. Default: show the thank-you state with "send another".
+   * `redirectTo`: go straight to that page (the button stays busy until it loads). `quietReset`: clear the form in place.
+   */
+  after?: { redirectTo?: string; quietReset?: boolean },
 ) {
   const [name, setName] = useState((invitedName ?? "").slice(0, 80));
   const [message, setMessage] = useState("");
@@ -89,6 +94,18 @@ export function useGuestbookForm(
     try {
       const result = await onSubmit({ name: name.trim(), message: message.trim() || undefined, photo: photo ?? undefined });
       setResultStatus(result.status);
+      if (after?.redirectTo) {
+        window.location.assign(after.redirectTo);
+        return;
+      }
+      if (after?.quietReset) {
+        setMessage("");
+        setPhoto(null);
+        setTried(false);
+        setPickError(null);
+        setPhase("idle");
+        return;
+      }
       setPhase("done");
     } catch (err) {
       setErrorKind(classifyError(err));

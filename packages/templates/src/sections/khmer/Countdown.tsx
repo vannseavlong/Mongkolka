@@ -44,7 +44,7 @@ export function Countdown({ startsAt, theme }: { startsAt: string; theme: Theme 
               style={{ border: `1px solid ${withAlpha(theme.accent_color, 0.5)}`, background: withAlpha(theme.accent_color, 0.08) }}
             >
               <div className="text-2xl font-semibold leading-none sm:text-3xl" style={{ fontFamily: CINZEL_FONT, color: theme.accent_color, fontVariantNumeric: "tabular-nums" }}>
-                {u.value === undefined ? "––" : formatCountdownUnit(u.value, language)}
+                {u.value === undefined ? "––" : formatCountdownUnit(u.value, "en")}
               </div>
               <div className="mt-2 text-[11px] leading-tight opacity-80">{chromeText(language, u.key)}</div>
             </div>

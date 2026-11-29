@@ -13,10 +13,22 @@ export function siteTitleFromSlug(slug: string | undefined): string | undefined 
   return title || undefined;
 }
 
-/** Sets the tab title to the couple's slug. The site is a static shell, so the title is set in the browser. */
+/**
+ * Sets the tab title to the couple's slug. The site is a static shell whose built-in title is "Mongkolka", and the
+ * framework can write that title back after the page loads, so the slug title is re-applied whenever it changes.
+ */
 export function useSiteTitle(slug: string | undefined): void {
   const title = siteTitleFromSlug(slug);
   useEffect(() => {
-    if (title) document.title = title;
+    if (!title) return;
+    const apply = () => {
+      if (document.title !== title) document.title = title;
+    };
+    apply();
+    const el = document.head.querySelector("title");
+    if (!el) return;
+    const observer = new MutationObserver(apply);
+    observer.observe(el, { childList: true, characterData: true, subtree: true });
+    return () => observer.disconnect();
   }, [title]);
 }

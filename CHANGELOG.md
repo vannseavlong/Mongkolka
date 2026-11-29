@@ -2,6 +2,13 @@
 
 Merges to `main` across all projects, newest first. Tags: `[Web]`/`[API]`/`[Admin]`. Format and rules: `Tasks/README.md`.
 
+## 2026-11-29 · [Admin] feat(admin): set a couple's custom domain
+- Owner: SNLRLONG
+- Task: Tasks/5-done/Admin-custom-domain.md
+- Branch/PR: feat/custom-domain-admin, merged to main (no PR)
+- What changed: new `PUT /admin/api/couples/:coupleId/domain` (active admin only; normalizes, reserves platform hosts, 409 when taken, change logged) and a Domain column plus "Custom domain" dialog on the Couples page. Couple and web builds now use webpack (Turbopack could not resolve Google fonts). Setup steps: docs/custom-domain-guide.md
+- Needs: API deploy (Render, from main), then admin deploy. Not tested with real sheets or a real domain. Web and couple not redeployed (source unchanged)
+
 ## 2026-11-29 · [Web] feat(ui): apply the admin theme at runtime
 - Owner: SNLRLONG
 - Task: Tasks/5-done/Web-live-theme.md

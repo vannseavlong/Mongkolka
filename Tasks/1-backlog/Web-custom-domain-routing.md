@@ -14,6 +14,8 @@
 ## Goal
 Public sites are served at `/[slug]` only. `couples.custom_domain` exists in the schema but does nothing. Build the domain-routing middleware if custom domains are wanted.
 
+Note 2026-11-28: host lookup now exists (`/public/api/site-by-domain`, `isMainHost`). Setting the domain moved to `Admin-custom-domain`. Left here: link previews, landing flash, portal showing the domain, self-service with ownership check. See `Tasks/_plans/Admin-custom-domain.md`.
+
 ## Gates (copy the rows your tier needs; write `Skipped Gn: reason` if you skip one)
 - [ ] G1 scope  - [ ] G2 static  - [ ] G3 tests (new + edge cases)  - [ ] G4 run it
 - [ ] G5 code review (strict)  - [ ] G6 security  - [ ] G7 docs sync

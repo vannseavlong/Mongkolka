@@ -89,14 +89,14 @@ describe("letters_khmer", () => {
 });
 
 describe("details_khmer", () => {
-  it("renders one card per event with its own photo and no map link or dress code", () => {
+  it("renders one card per event, with no photo, map link, address or dress code", () => {
     const html = render("details", "details_khmer", "en", {
       ceremonyVenue: "Hall", ceremonyTime: "9:00", receptionVenue: "Garden", receptionTime: "5:00",
       ceremonyImageUrl: "https://img.example/c.jpg", venueImageUrl: "https://img.example/v.jpg",
       dressCode: "Formal", mapUrl: "https://maps.example/x", ceremonyAddress: "https://share.example/a",
     });
     assert.ok(html.includes("Hall") && html.includes("Garden"));
-    assert.ok(html.includes("img.example/c.jpg") && html.includes("img.example/v.jpg"), "own photo, then shared fallback");
+    assert.ok(!html.includes("<img") && !html.includes("img.example"));
     assert.ok(!html.includes("Formal") && !html.includes("maps.example") && !html.includes("share.example"));
   });
 });

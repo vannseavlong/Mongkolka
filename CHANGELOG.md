@@ -2,6 +2,13 @@
 
 Merges to `main` across all projects, newest first. Tags: `[Web]`/`[API]`/`[Admin]`. Format and rules: `Tasks/README.md`.
 
+## 2026-11-29 · [Web] feat(templates): Khmer invitation wording, editable title and greeting, guest form redirect
+- Owner: SNLRLONG
+- Task: none (direct request)
+- Branch/PR: main (no PR), commits 3f9e018, 76f47d5, c2fdf6c
+- What changed: Khmer invitation has bold parents and names, a "មានកិត្តិយសសូមគោរពអញ្ជើញ" title and the new greeting wording; title and greeting are editable in the couple form (API accepts titleKh/titleEn). English block gets its own "Wedding Invitation" heading in a plain font. Countdown uses English digits, headings "ចំនួនថ្ងៃរាប់ថយក្រោយ" / "Save the Date". Guest photo and wish form goes straight to the sub page after sending. Tab title holds the slug. Reception label in Event details is ពិសារភោជនាហារ
+- Needs: web and couple deployed 2026-11-29; API (Render) pushed from main, deploy not verified. Not checked at 360px
+
 ## 2026-11-29 · [Web] feat(templates): readable guest name, invitation layout, site tab title
 - Owner: SNLRLONG
 - Task: none (direct request)

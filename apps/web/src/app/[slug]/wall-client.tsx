@@ -18,7 +18,7 @@ import { guestGreetingFrom } from "@/lib/guest-name";
 import { useRouteParam } from "@/lib/route-param";
 import { useApi } from "@/lib/use-api";
 import { useSiteTitle } from "@/lib/use-site-title";
-import { fetchGuestbook, submitGuestbook } from "./guestbook";
+import { fetchGuestbook } from "./guestbook";
 import type { PublicSiteResponse } from "./types";
 
 /** Query string that keeps the invited guest and the language when moving between the invitation and these pages. */
@@ -63,11 +63,6 @@ export function WallClient({ page }: { page: "wishes" | "photos" }) {
   const guest = guestGreetingFrom(Object.fromEntries(query.entries()));
   const lang = resolveInitialLanguage(query.get("lang"), data.profile?.default_language);
   const theme = resolveTheme(data.template.default_theme, data.profile?.theme_override, null);
-  const couple = {
-    partner1Name: data.couple.partner1_name ?? "Partner One",
-    partner2Name: data.couple.partner2_name ?? undefined,
-    weddingDate: data.couple.wedding_date ?? undefined,
-  };
   const backHref = `/${encodeURIComponent(slug)}${carryQuery(guest, lang)}`;
 
   return (
@@ -76,16 +71,10 @@ export function WallClient({ page }: { page: "wishes" | "photos" }) {
         <LanguageToggle theme={{ text_color: theme.text_color }} />
         <Page
           theme={theme}
-          couple={couple}
           data={wall.data}
           status={wall.status}
           backHref={backHref}
           guestName={guest}
-          onSubmit={async (input) => {
-            const result = await submitGuestbook(slug, input);
-            fetchGuestbook(slug).then((d) => setWall({ status: "ready", data: d })).catch(() => undefined);
-            return result;
-          }}
         />
       </SiteFonts>
     </LanguageProvider>

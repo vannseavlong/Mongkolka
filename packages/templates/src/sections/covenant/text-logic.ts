@@ -70,3 +70,27 @@ export function mapPlace(content: MapContent | undefined, details: DetailsConten
   const name = [content?.placeName, details?.receptionVenue, details?.ceremonyVenue].map((value) => value?.trim()).find(Boolean);
   return { name: name ?? null, href: directionsUrl(content?.mapUrl) ?? directionsUrl(mapUrl) };
 }
+
+export interface ScriptRun {
+  text: string;
+  script: "khmer" | "latin";
+}
+
+const KHMER_CHAR = /[\u1780-\u17FF\u19E0-\u19FF]/;
+
+/**
+ * Splits a line into runs of Khmer and everything else, so a mixed heading like "ទីតាំង / Location" can size each script
+ * on its own (Khmer glyphs look smaller than Latin at the same size). Spaces and punctuation stay with the run before them.
+ */
+export function scriptRuns(text: string): ScriptRun[] {
+  const runs: ScriptRun[] = [];
+  for (const ch of Array.from(text)) {
+    const script: ScriptRun["script"] = KHMER_CHAR.test(ch) ? "khmer" : "latin";
+    const last = runs[runs.length - 1];
+    const neutral = /[\s/|&,.\-–—:;·]/.test(ch);
+    if (last && (last.script === script || neutral)) last.text += ch;
+    else if (!last && neutral) runs.push({ text: ch, script: "latin" });
+    else runs.push({ text: ch, script });
+  }
+  return runs;
+}

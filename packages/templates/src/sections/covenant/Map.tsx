@@ -11,7 +11,7 @@ import { mediaFor } from "../skinned/gallery-media";
 import { zoomProps } from "../../photo-zoom";
 import { COVENANT_CSS } from "./covenant-styles";
 import { covenantPalette } from "./palette";
-import { mapImage, mapPlace, pickText } from "./text-logic";
+import { mapImage, mapPlace, pickText, scriptRuns } from "./text-logic";
 
 export interface CovenantMapProps {
   couple?: CoupleInfo;
@@ -53,8 +53,14 @@ function Shell({ theme, heading, children }: { theme: Theme; heading: string; ch
       <style href="mk-covenant-css" precedence="mk-covenant">
         {COVENANT_CSS}
       </style>
-      <h2 className="m-0 mb-7 text-2xl font-semibold" style={{ color: theme.accent_color }}>
-        {heading}
+      <h2 className="m-0 mb-7 font-bold" style={{ color: theme.accent_color, fontSize: "1.65rem", lineHeight: 1.7, textWrap: "balance" }}>
+        {scriptRuns(heading).map((run, i) =>
+          run.script === "khmer" ? (
+            <span key={i} lang="km">{run.text}</span>
+          ) : (
+            <span key={i} lang="en" style={{ fontSize: "0.88em", letterSpacing: "0.01em" }}>{run.text}</span>
+          ),
+        )}
       </h2>
       {children}
     </section>

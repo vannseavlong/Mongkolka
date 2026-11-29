@@ -24,13 +24,13 @@ describe("site decoration", () => {
   it("draws every offered pattern, and only the layers asked for", () => {
     for (const { id } of PATTERN_OPTIONS) {
       if (id === "none") continue;
-      const html = renderToStaticMarkup(createElement(KbachBackdrop, { color: "#a00", gold: "#b80", pattern: id, corners: false }));
+      const html = renderToStaticMarkup(createElement(KbachBackdrop, { color: "#a00", ground: "#fff", pattern: id, corners: false }));
       assert.match(html, /<pattern /, id);
-      assert.doesNotMatch(html, /viewBox="0 0 220 220"|NaN|undefined/, id);
+      assert.doesNotMatch(html, /viewBox="2 2 152 152"|NaN|undefined/, id);
     }
-    const cornersOnly = renderToStaticMarkup(createElement(KbachBackdrop, { color: "#a00", gold: "#b80", pattern: null, corners: true }));
+    const cornersOnly = renderToStaticMarkup(createElement(KbachBackdrop, { color: "#a00", ground: "#fff", pattern: null, corners: true }));
     assert.doesNotMatch(cornersOnly, /<pattern /);
-    assert.match(cornersOnly, /viewBox="0 0 220 220"/);
+    assert.match(cornersOnly, /viewBox="2 2 152 152"/);
   });
 
   it("treats photos as pictures, but not gradients or drawn textures", () => {

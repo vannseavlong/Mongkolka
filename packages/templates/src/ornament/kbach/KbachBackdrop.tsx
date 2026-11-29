@@ -1,5 +1,6 @@
 import type { PatternId } from "../../site-decor";
-import { BlossomScatter, DiamondWeave, FlameCorner, LotusLattice } from "./motifs";
+import { LaiPageCorner } from "./lai";
+import { BlossomScatter, DiamondWeave, LotusLattice } from "./motifs";
 
 /** Each pattern with the strength that keeps it quiet (`--kbach-lattice` overrides it). */
 const PATTERNS = {
@@ -23,7 +24,7 @@ const CORNER_Z = 55;
  * does not jump when a phone's toolbar hides. Strength is set with CSS variables. The pattern sits behind the
  * content and the corners in front of it; neither takes taps.
  */
-export function KbachBackdrop({ color, gold, pattern = "diamond", corners = true }: { color: string; gold: string; pattern?: PatternId | null; corners?: boolean }) {
+export function KbachBackdrop({ color, ground, pattern = "diamond", corners = true }: { color: string; ground: string; pattern?: PatternId | null; corners?: boolean }) {
   const corner = { position: "absolute", width: "clamp(76px, 16vw, 210px)", opacity: "var(--kbach-corner, 0.55)" } as const;
   const chosen = pattern ? PATTERNS[pattern] : null;
   return (
@@ -36,8 +37,8 @@ export function KbachBackdrop({ color, gold, pattern = "diamond", corners = true
       )}
       {corners && (
         <div aria-hidden style={{ ...LAYER, zIndex: CORNER_Z }}>
-          <FlameCorner color={gold} style={{ ...corner, left: 0, top: 0 }} />
-          <FlameCorner color={gold} style={{ ...corner, right: 0, bottom: 0, transform: "rotate(180deg)" }} />
+          <LaiPageCorner color={color} cut={ground} style={{ ...corner, left: 0, top: 0 }} />
+          <LaiPageCorner color={color} cut={ground} style={{ ...corner, right: 0, bottom: 0, transform: "rotate(180deg)" }} />
         </div>
       )}
     </>

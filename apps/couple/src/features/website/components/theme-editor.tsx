@@ -205,7 +205,7 @@ export function ThemeEditor({
               name="corners"
               render={({ field }) => (
                 <FormItem className="flex items-center justify-between gap-3">
-                  <FormLabel>Gold corners</FormLabel>
+                  <FormLabel>Corner ornaments</FormLabel>
                   <FormControl>
                     <Switch checked={resolveDecor({ corners: field.value }, skin).corners} onCheckedChange={(on) => field.onChange(on ? "on" : "off")} />
                   </FormControl>

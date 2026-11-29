@@ -2,6 +2,13 @@
 
 Merges to `main` across all projects, newest first. Tags: `[Web]`/`[API]`/`[Admin]`. Format and rules: `Tasks/README.md`.
 
+## 2026-11-29 · [Web] fix(templates): simple ornaments back, new corner on page edges
+- Owner: SNLRLONG
+- Task: Tasks/4-testing/Web-simple-ornaments.md
+- Branch/PR: fix/simple-ornaments, merged to main (no PR)
+- What changed: the monogram badge, card corners, dividers and letter ornament are the simple ones again; the new rosette corner in the theme colour replaces the gold flame leaves at the screen edges. Replaces the kit entry below, which was never deployed on its own
+- Needs: web and couple deploy. Code review not run
+
 ## 2026-11-28 · [Web] feat(templates): rose kbach badge, corners and divider
 - Owner: SNLRLONG
 - Task: Tasks/4-testing/Web-kbach-kit.md

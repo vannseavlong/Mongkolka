@@ -5,7 +5,7 @@ import type { CoupleInfo, LettersContent, Theme } from "../../types";
 import { useLanguage } from "../../i18n";
 import { KHMER_BODY_FONT, MOUL_FONT } from "../../chrome/fonts";
 import { goldStops, withAlpha } from "../../chrome/gold";
-import { LetterFrame, LetterOrnament } from "./letter-frame";
+import { LetterFrame, LetterLotus } from "./letter-frame";
 import { Blossom, Cross } from "./cross";
 import { COVENANT_CSS } from "./covenant-styles";
 import { hasKhmer } from "./intro-logic";
@@ -72,7 +72,7 @@ function Letter({ heading, items, theme }: { heading: string; items: string[]; t
       <h2 className="m-0 break-words" style={{ color: theme.accent_color, fontFamily: kh ? MOUL_FONT : SCRIPT, fontSize: kh ? "1.15rem" : "2.2rem", lineHeight: kh ? 2 : 1.2 }}>
         {heading}
       </h2>
-      <LetterOrnament color={theme.accent_color} />
+      <LetterLotus color={theme.accent_color} />
       <div className="text-[15px] leading-loose">
         <Paras items={items} />
       </div>

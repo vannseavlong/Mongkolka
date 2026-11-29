@@ -13,11 +13,11 @@ describe("kbach ornament", () => {
   });
 
   it("is decoration only, and ids stay unique when used twice", () => {
-    const one = createElement(KbachBackdrop, { color: "#b03a70", gold: "#b8892e" });
+    const one = createElement(KbachBackdrop, { color: "#b03a70", ground: "#fff" });
     const html = renderToStaticMarkup(createElement(Fragment, null, one, one));
     const ids = [...html.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]);
-    assert.equal(ids.length, 2);
-    assert.equal(new Set(ids).size, 2);
+    assert.equal(ids.length, 6);
+    assert.equal(new Set(ids).size, 6);
     assert.match(html, /^<div aria-hidden="true" style="position:fixed[^"]*pointer-events:none/);
     assert.doesNotMatch(html, /NaN|undefined/);
   });

@@ -7,98 +7,98 @@ Merges to `main` across all projects, newest first. Tags: `[Web]`/`[API]`/`[Admi
 - Task: Tasks/5-done/Web-live-theme.md
 - Branch/PR: feat/live-theme, merged to main (no PR)
 - What changed: the landing site and couple portal now follow the theme activated in admin on the next page load, without a rebuild. The last theme is remembered in the browser and applied before the page paints
-- Needs: web and couple deploy
+- Needs: web and couple deployed 2026-11-29. Landing page checked live; couple portal not checked
 
 ## 2026-11-29 · [Web] fix(templates): cross divider on the letters
 - Owner: SNLRLONG
 - Task: Tasks/5-done/Web-letters-divider.md
 - Branch/PR: fix/letters-divider, merged to main (no PR)
 - What changed: both letter headings carry the cross-and-blossoms divider
-- Needs: web and couple deploy
+- Needs: web and couple deployed 2026-11-29
 
 ## 2026-11-29 · [Web] fix(templates): simple ornaments back, new corner on page edges
 - Owner: SNLRLONG
 - Task: Tasks/4-testing/Web-simple-ornaments.md
 - Branch/PR: fix/simple-ornaments, merged to main (no PR)
 - What changed: the monogram badge, card corners, dividers and letter ornament are the simple ones again; the new rosette corner in the theme colour replaces the gold flame leaves at the screen edges. Replaces the kit entry below, which was never deployed on its own
-- Needs: web and couple deploy. Code review not run
+- Needs: web and couple deployed 2026-11-29. Code review not run
 
 ## 2026-11-28 · [Web] feat(templates): rose kbach badge, corners and divider
 - Owner: SNLRLONG
 - Task: Tasks/4-testing/Web-kbach-kit.md
 - Branch/PR: feat/kbach-kit, merged to main (no PR)
 - What changed: Covenant monogram badge, card corners and heading dividers redrawn in carved-leaf kbach, without flames; the heading divider keeps the cross
-- Needs: web and couple deploy. Code review not run
+- Needs: web and couple deployed 2026-11-29. Code review not run
 
 ## 2026-11-28 · [Cross] feat(couple): letter ornament and closing note
 - Owner: SNLRLONG
 - Task: Tasks/4-testing/Web-letters-note.md
 - Branch/PR: feat/letters-note, merged to main (no PR)
 - What changed: redrawn kbach ornament; the no-alcohol line moves from the invitation to a note under the letters, editable and hideable
-- Needs: API, web and couple deploy. Code and security review not run
+- Needs: web and couple deployed 2026-11-29; API deploy not verified. Code and security review not run
 
 ## 2026-11-28 · [Web] feat(templates): kbach monogram badge
 - Owner: SNLRLONG
 - Task: Tasks/4-testing/Web-kbach-crest.md
 - Branch/PR: feat/kbach-crest, merged to main (no PR)
 - What changed: the Covenant monogram badge has Khmer kbach ornament; the footer shows the invitation's monogram
-- Needs: web and couple deploy. Artwork needs owner approval; code review not run
+- Needs: web and couple deployed 2026-11-29. Artwork needs owner approval; code review not run
 
 ## 2026-11-28 · [Cross] feat(couple): invitation date block and no-alcohol line
 - Owner: SNLRLONG
 - Task: Tasks/4-testing/Web-invitation-notice.md
 - Branch/PR: feat/invitation-notice, merged to main (no PR)
 - What changed: roomier date block; Covenant shows a no-alcohol line under the time, editable or hideable
-- Needs: API, web and couple deploy. Code and security review not run
+- Needs: web and couple deployed 2026-11-29; API deploy not verified. Code and security review not run
 
 ## 2026-11-28 · [Web] feat(templates): letters on one framed card
 - Owner: SNLRLONG
 - Task: Tasks/4-testing/Web-letters-card.md
 - Branch/PR: feat/letters-card, merged to main (no PR)
 - What changed: thank-you and apology show together in a framed card with built-in wording
-- Needs: web and couple deploy. Khmer and English wording need owner review; code review not run
+- Needs: web and couple deployed 2026-11-29. Khmer and English wording need owner review; code review not run
 
 ## 2026-11-28 · [Web] fix(couple): guestbook preview and buttons
 - Owner: SNLRLONG
 - Task: Tasks/4-testing/Web-guestbook-buttons.md
 - Branch/PR: fix/guestbook-buttons, merged to main (no PR)
 - What changed: the builder preview shows See all; the Skin Guestbook no longer has directions, calendar and share buttons
-- Needs: web and couple deploy. Code review not run
+- Needs: web and couple deployed 2026-11-29. Code review not run
 
 ## 2026-11-28 · [Cross] feat(couple): envelope seal badge settings
 - Owner: SNLRLONG
 - Task: Tasks/4-testing/Web-envelope-badge.md
 - Branch/PR: feat/envelope-badge, merged to main (no PR)
 - What changed: couples set the envelope seal's text and colours; empty stays automatic
-- Needs: API, web and couple deploy. Code and security review not run
+- Needs: web and couple deployed 2026-11-29; API deploy not verified. Code and security review not run
 
 ## 2026-11-28 · [Web] fix(templates): Back closes the photo viewer
 - Owner: SNLRLONG
 - Task: Tasks/4-testing/Web-viewer-back.md
 - Branch/PR: fix/viewer-back, merged to main (no PR)
 - What changed: the phone or browser Back closes a full-screen photo instead of leaving the site
-- Needs: web and couple deploy. Not checked on a real phone; code review not run
+- Needs: web and couple deployed 2026-11-29. Not checked on a real phone; code review not run
 
 ## 2026-11-28 · [Web] feat(templates): photo viewer and stacked carousel
 - Owner: SNLRLONG
 - Task: Tasks/4-testing/Web-photo-viewer.md
 - Branch/PR: feat/photo-viewer, merged to main (no PR)
 - What changed: content photos open full screen with swipe; the carousel is a stacked deck where the next photo springs forward; masonry photos spring in
-- Needs: web and couple deploy. Not checked on a real phone; code review not run
+- Needs: web and couple deployed 2026-11-29. Not checked on a real phone; code review not run
 
 ## 2026-11-28 · [Cross] feat(couple): editable guestbook description
 - Owner: SNLRLONG
 - Task: Tasks/4-testing/Web-guestbook-intro.md
 - Branch/PR: feat/guestbook-intro, merged to main (no PR)
 - What changed: couples write the line under the guestbook heading in Khmer and English; the API limits it to 300 characters
-- Needs: API, web and couple deploy. Code and security review not run
+- Needs: web and couple deployed 2026-11-29; API deploy not verified. Code and security review not run
 
 ## 2026-11-28 · [Web] fix(templates): Khmer map button wording
 - Owner: SNLRLONG
 - Task: Tasks/4-testing/Web-map-button-khmer.md
 - Branch/PR: fix/map-button-khmer, merged to main (no PR)
 - What changed: the Khmer map button reads បើកទីតាំង
-- Needs: web and couple deploy
+- Needs: web and couple deployed 2026-11-29
 
 ## 2026-11-28 · [API] fix(api): keep the map's directions link
 - Owner: SNLRLONG
@@ -112,28 +112,28 @@ Merges to `main` across all projects, newest first. Tags: `[Web]`/`[API]`/`[Admi
 - Task: Tasks/4-testing/Web-map-directions.md
 - Branch/PR: feat/map-directions, merged to main (no PR)
 - What changed: on the map section the place name is smaller and beside its pin; "Get directions" is a button below the map, shown when a maps link is saved
-- Needs: web and couple deploy. Code review not run
+- Needs: web and couple deployed 2026-11-29. Code review not run
 
 ## 2026-11-28 · [Web] feat(templates): video autoplay on scroll
 - Owner: SNLRLONG
 - Task: Tasks/4-testing/Web-video-autoplay.md
 - Branch/PR: feat/video-autoplay, merged to main (no PR)
 - What changed: the video starts muted when a guest scrolls to it and pauses off screen; the play button is smaller. The YouTube player now loads on scroll, not only after a tap
-- Needs: web and couple deploy. Code and security review not run; not checked on a real phone
+- Needs: web and couple deployed 2026-11-29. Code and security review not run; not checked on a real phone
 
 ## 2026-11-28 · [Web] fix(templates): align names on the invitation
 - Owner: SNLRLONG
 - Task: Tasks/4-testing/Web-invitation-align.md
 - Branch/PR: fix/invitation-align, merged to main (no PR)
 - What changed: on the Khmer invitation, son and daughter names stay level when one family lists fewer parents or none
-- Needs: web and couple deploy. Code review not run
+- Needs: web and couple deployed 2026-11-29. Code review not run
 
 ## 2026-11-28 · [Web] feat(couple): separate theme and font presets
 - Owner: SNLRLONG
 - Task: Tasks/5-done/Web-split-font-presets.md
 - Branch/PR: feat/split-font-presets, merged to main (no PR)
 - What changed: in Design, theme presets change colours and background only; new font presets change fonts only. English text no longer turns into oversized Arial when Siemreap is the Khmer text font
-- Needs: web and couple deploy. Code and security review not run
+- Needs: web and couple deployed 2026-11-29. Code and security review not run
 
 ## 2026-11-28 · [Web] feat(templates): background patterns and corners switch
 - Owner: SNLRLONG
@@ -189,14 +189,14 @@ Merges to `main` across all projects, newest first. Tags: `[Web]`/`[API]`/`[Admi
 - Task: Tasks/4-testing/Web-kbach-art.md, Tasks/4-testing/Web-kbach-backdrop.md
 - Branch/PR: feat/kbach-art, merged to main (no PR)
 - What changed: Covenant sites get a fixed diamond weave, gold flame-leaf corners and lotus borders; the map section shows a venue card (name, address, date, time, Maps button) beside the picture. Builder canvas and thumbnails show no pattern
-- Needs: web deployed; couple portal not redeployed. Not checked on an iPhone or in the builder preview; code review not run
+- Needs: web deployed; couple portal deployed 2026-11-29. Not checked on an iPhone or in the builder preview; code review not run
 
 ## 2026-11-27 · [Web] feat(web): share preview per couple link, generated at build
 - Owner: SNLRLONG
 - Task: Tasks/4-testing/Web-share-previews.md
 - Branch/PR: feat/share-previews, merged to main (no PR)
 - What changed: `pnpm build` in web writes a page per couple listed in `apps/web/share-previews.txt` (or `SHARE_PREVIEW_SLUGS`) with their names, date and hero photo for Telegram, Facebook and X previews
-- Needs: list the published slugs, then build and deploy web. Not checked with a real couple or on a real platform; code and security review not run
+- Needs: web deployed 2026-11-29 with share previews for the published slugs. Not checked with a real couple or on a real platform; code and security review not run
 
 ## 2026-11-27 · [Web] feat(couple): ask Mongkolka for help, and admin help sessions
 - Owner: SNLRLONG

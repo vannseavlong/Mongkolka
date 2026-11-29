@@ -233,6 +233,12 @@ export function defaultText(key: string, language: Language): string | undefined
   return (dictionary[language] as Record<string, string | undefined>)[key];
 }
 
+/** A key's text in a fixed language (the couple's own wording first, then the built-in), for blocks that show both languages. */
+export function useTextIn(language: Language, key: string): string {
+  const overrides = useContext(TextOverridesContext);
+  return overrides?.[key]?.[language]?.trim() || defaultText(key, language) || "";
+}
+
 export function useLanguage(): LanguageContextValue {
   const ctx = useContext(LanguageContext);
   const overrides = useContext(TextOverridesContext);

@@ -3,9 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import type { RegistryContent, Theme } from "../../types";
-import { useLanguage } from "../../i18n";
+import { useLanguage, useTextIn } from "../../i18n";
+import { useSkinOrnaments } from "../khmer/skin-context";
 import { goldGradient, goldStops, mixHex, withAlpha } from "../../chrome/gold";
-import { CINZEL_FONT, KHMER_BODY_FONT, MOUL_FONT } from "../../chrome/fonts";
+import { KHMER_BODY_FONT } from "../../chrome/fonts";
 import { copyText, toGiftView, type CopyOutcome } from "./khqr-gift-logic";
 import { giftText } from "./khqr-gift-strings";
 
@@ -22,7 +23,7 @@ const TOAST_MS = 2400;
  * comes from the accent, there is no card around the QR, so every skin gets the same quality.
  */
 export function RegistryKhqr({ theme, content }: RegistryKhqrProps) {
-  const { language, t: tr } = useLanguage();
+  const { language } = useLanguage();
   const reduce = useReducedMotion();
   const [outcome, setOutcome] = useState<CopyOutcome | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -32,7 +33,10 @@ export function RegistryKhqr({ theme, content }: RegistryKhqrProps) {
   if (!gift) return null;
 
   const t = (k: Parameters<typeof giftText>[1]) => giftText(language, k);
-  const heading = tr("registry.gift.heading"); // the same key the couple's own title overrides
+  const sk = useSkinOrnaments();
+  // The same key the couple's own title overrides. Both languages show together: Khmer first, English under it.
+  const headingKh = useTextIn("kh", "registry.gift.heading");
+  const headingEn = useTextIn("en", "registry.gift.heading");
   const stops = goldStops(theme.accent_color);
   const ink = theme.text_color; // sits straight on the page: no card, no frame
   const toastBg = mixHex(theme.accent_color, "#1f1404", 28);
@@ -55,11 +59,17 @@ export function RegistryKhqr({ theme, content }: RegistryKhqrProps) {
       className="px-5 py-20"
       style={{ backgroundColor: theme.bg_color, color: theme.text_color, fontFamily: isKh ? KHMER_BODY_FONT : undefined }}
     >
-      <h2
-        className="mb-10 text-center text-2xl"
-        style={{ color: theme.accent_color, fontFamily: isKh ? MOUL_FONT : CINZEL_FONT, letterSpacing: isKh ? undefined : "0.14em" }}
-      >
-        {heading}
+      <h2 className="m-0 mb-10 text-center">
+        {headingKh && (
+          <span lang="km" className="block text-xl sm:text-2xl" style={sk.heading(theme, "kh")}>
+            {headingKh}
+          </span>
+        )}
+        {headingEn && (
+          <span lang="en" className="mt-1 block" style={{ ...sk.heading(theme, "en"), fontSize: "1rem" }}>
+            {headingEn}
+          </span>
+        )}
       </h2>
 
       <motion.div

@@ -57,6 +57,8 @@ export interface InvitationFormValues {
   lunarKh: string;
   solarKh: string;
   startsAt: string; // datetime-local, Cambodia time
+  titleKh: string;
+  titleEn: string;
   greetingKh: string;
   greetingEn: string;
 }
@@ -86,6 +88,8 @@ export function invitationToForm(content: unknown): InvitationFormValues {
     lunarKh: str(c.lunarKh),
     solarKh: str(c.solarKh),
     startsAt: fromStartsAt(c.startsAt),
+    titleKh: str(c.titleKh),
+    titleEn: str(c.titleEn),
     greetingKh: str(c.greetingKh),
     greetingEn: str(c.greetingEn),
   };
@@ -99,6 +103,8 @@ export function invitationToContent(values: InvitationFormValues): InvitationCon
     lunarKh: clean(values.lunarKh),
     solarKh: clean(values.solarKh),
     startsAt: toStartsAt(values.startsAt),
+    titleKh: clean(values.titleKh),
+    titleEn: clean(values.titleEn),
     greetingKh: clean(values.greetingKh),
     greetingEn: clean(values.greetingEn),
   };

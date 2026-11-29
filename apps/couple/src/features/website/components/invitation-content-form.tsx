@@ -15,6 +15,7 @@ import { hasInvitationContent, prefillInvitation } from "../lib/invitation-prefi
 import { saveContent } from "../lib/section-content-save";
 import { useApiQuery } from "@/lib/use-api-query";
 import type { CoupleProfile } from "@/features/profile/data/schema";
+import { defaultInvitationGreeting, defaultInvitationTitle } from "@mongkolka/templates";
 import { TextRow } from "./section-form-fields";
 
 const name = z.string().max(120, "Max 120 characters");
@@ -26,6 +27,8 @@ const schema = z.object({
   lunarKh: z.string().max(200, "Max 200 characters"),
   solarKh: z.string().max(200, "Max 200 characters"),
   startsAt: z.string(),
+  titleKh: z.string().max(200, "Max 200 characters"),
+  titleEn: z.string().max(200, "Max 200 characters"),
   greetingKh: z.string().max(600, "Max 600 characters"),
   greetingEn: z.string().max(600, "Max 600 characters"),
 });
@@ -46,11 +49,26 @@ function PartyFields({ form, who, title }: { form: ReturnType<typeof useForm<Inv
   );
 }
 
+/** The boxes start with the wording the site shows, so the couple edits real text. Left unchanged, it is saved as empty (the default stays the default). */
+function withDefaultGreetings(values: InvitationFormValues): InvitationFormValues {
+  return { ...values, titleKh: values.titleKh || defaultInvitationTitle("kh"), titleEn: values.titleEn || defaultInvitationTitle("en"), greetingKh: values.greetingKh || defaultInvitationGreeting("kh"), greetingEn: values.greetingEn || defaultInvitationGreeting("en") };
+}
+
+function withoutDefaultGreetings(values: InvitationFormValues): InvitationFormValues {
+  return {
+    ...values,
+    titleKh: values.titleKh.trim() === defaultInvitationTitle("kh") ? "" : values.titleKh,
+    titleEn: values.titleEn.trim() === defaultInvitationTitle("en") ? "" : values.titleEn,
+    greetingKh: values.greetingKh.trim() === defaultInvitationGreeting("kh") ? "" : values.greetingKh,
+    greetingEn: values.greetingEn.trim() === defaultInvitationGreeting("en") ? "" : values.greetingEn,
+  };
+}
+
 /** invitation — content: InvitationContent (see @mongkolka/templates). */
 export function InvitationContentForm({ section, onSaved }: { section: WebsiteSection; onSaved: () => void }) {
   const form = useForm<InvitationFormValues>({
     resolver: zodResolver(schema),
-    defaultValues: invitationToForm(section.content),
+    defaultValues: withDefaultGreetings(invitationToForm(section.content)),
   });
 
   // A new invitation starts from the profile (names, initials, wedding date and time). It only fills empty boxes, is not
@@ -66,7 +84,7 @@ export function InvitationContentForm({ section, onSaved }: { section: WebsiteSe
 
   async function onSubmit(values: InvitationFormValues) {
     try {
-      await saveContent(section.section_id, { ...invitationToContent(values) });
+      await saveContent(section.section_id, { ...invitationToContent(withoutDefaultGreetings(values)) });
       toast.success("Invitation updated");
       onSaved();
     } catch (err) {
@@ -86,8 +104,10 @@ export function InvitationContentForm({ section, onSaved }: { section: WebsiteSe
         <TextRow control={form.control} name="lunarKh" label="Khmer lunar date" placeholder="ថ្ងៃពុធ ៣កើត ខែភទ្របទ ឆ្នាំរោង ឆស័ក ព.ស. ២៥៦៨" hint="Typed by you, shown as written." />
         <TextRow control={form.control} name="solarKh" label="Solar date line (Khmer)" placeholder="ត្រូវនឹងថ្ងៃទី២៩ ខែឧសភា ឆ្នាំ២០២៦" />
         <TextRow control={form.control} name="startsAt" type="datetime-local" label="Event start (Cambodia time)" hint="The countdown counts down to this moment." />
-        <TextRow control={form.control} name="greetingKh" label="Greeting (Khmer)" rows={3} />
-        <TextRow control={form.control} name="greetingEn" label="Greeting (English)" rows={3} />
+        <TextRow control={form.control} name="titleKh" label="Title above greeting (Khmer)" hint="Clear it to go back to the default." />
+        <TextRow control={form.control} name="titleEn" label="Title above greeting (English)" hint="Clear it to go back to the default." />
+        <TextRow control={form.control} name="greetingKh" label="Greeting (Khmer)" rows={3} hint="Edit the wording above. Clear it to go back to the default." />
+        <TextRow control={form.control} name="greetingEn" label="Greeting (English)" rows={3} hint="Edit the wording above. Clear it to go back to the default." />
         <DialogFooter>
           <Button type="submit" disabled={form.formState.isSubmitting}>
             Save invitation

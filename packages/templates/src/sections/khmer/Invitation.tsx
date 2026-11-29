@@ -27,7 +27,7 @@ function Parents({ family }: { family: FamilyView | null }) {
   return (
     <div className="min-w-0 space-y-1.5 text-[13px] leading-relaxed sm:text-sm">
       {family.parents.map((line) => (
-        <p key={line} className="m-0 break-words">
+        <p key={line} className="m-0 break-words font-bold">
           {line}
         </p>
       ))}
@@ -48,7 +48,9 @@ function Person({ family, lang, theme }: { family: FamilyView | null; lang: Lang
         style={{
           ...sk.heading(theme, lang),
           fontFamily: lang === "kh" ? MOUL_FONT : SCRIPT,
-          fontSize: lang === "kh" ? "1.05rem" : "1.7rem",
+          fontSize: lang === "kh" ? "1rem" : "1.7rem",
+          fontWeight: 700,
+          textWrap: "balance",
           letterSpacing: "normal",
           textTransform: "none",
           lineHeight: lang === "kh" ? 1.9 : 1.25,
@@ -78,6 +80,11 @@ function Block({ block, theme, withCrest, monogram, motion }: { block: Invitatio
           <sk.Divider color={theme.accent_color} />
         </div>
       )}
+      {block.title && (
+        <p className="m-0 mb-3 text-base font-bold leading-loose" style={{ ...sk.heading(theme, block.lang), textWrap: "balance" }}>
+          {block.title}
+        </p>
+      )}
       <p className="m-0 mb-8 text-sm leading-loose opacity-90">{block.greeting}</p>
       {hasPeople && (
         <div className="grid items-center gap-x-3" style={{ gridTemplateColumns: "minmax(0,1fr) auto minmax(0,1fr)" }}>
@@ -104,7 +111,7 @@ function Block({ block, theme, withCrest, monogram, motion }: { block: Invitatio
 export function InvitationKhmer({ couple, theme, content }: InvitationKhmerProps) {
   const { t, language } = useLanguage();
   const sk = useSkinOrnaments();
-  const view = buildInvitationView(content, couple, language, (lang) => textFor(lang, "khmer.invitation.formal"));
+  const view = buildInvitationView(content, couple, language, (lang) => textFor(lang, "khmer.invitation.formal"), (lang) => textFor(lang, "khmer.invitation.honor"));
   if (view.isEmpty) return null;
 
   const dateLine = { fontFamily: CINZEL_FONT, letterSpacing: "0.16em" } as const;

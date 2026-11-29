@@ -113,6 +113,9 @@ export interface InvitationContent {
   solarKh?: string;
   /** Countdown target: ISO 8601 with an offset ("2026-05-29T17:00:00+07:00"). Render in Asia/Phnom_Penh. */
   startsAt?: string;
+  /** Heading above the greeting; empty uses the default ("មានកិត្តិយសសូមគោរពអញ្ជើញ"). */
+  titleKh?: string;
+  titleEn?: string;
   greetingKh?: string;
   greetingEn?: string;
 }

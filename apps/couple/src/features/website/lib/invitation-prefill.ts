@@ -37,7 +37,7 @@ export function monogramFor(first: string | null, second: string | null): string
 /** True when any invitation field already has something in it. */
 export function hasInvitationContent(form: InvitationFormValues): boolean {
   const parties = [form.groom, form.bride].flatMap((p) => Object.values(p));
-  return [...parties, form.monogram, form.lunarKh, form.solarKh, form.startsAt, form.greetingKh, form.greetingEn].some((v) => v.trim() !== "");
+  return [...parties, form.monogram, form.lunarKh, form.solarKh, form.startsAt, form.titleKh, form.titleEn, form.greetingKh, form.greetingEn].some((v) => v.trim() !== "");
 }
 
 /**

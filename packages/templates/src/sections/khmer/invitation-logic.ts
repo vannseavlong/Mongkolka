@@ -7,6 +7,7 @@ type Language = "en" | "kh";
 
 export interface InvitationBlock {
   lang: Language;
+  title: string;
   greeting: string;
   groom: FamilyView | null;
   bride: FamilyView | null;
@@ -39,6 +40,7 @@ export function buildInvitationView(
   couple: Pick<CoupleInfo, "partner1Name" | "partner2Name">,
   viewer: Language,
   defaultGreeting: (lang: Language) => string,
+  defaultTitle: (lang: Language) => string = () => "",
 ): InvitationView {
   const c = content ?? {};
   const families: Record<Language, { groom: FamilyView | null; bride: FamilyView | null }> = {
@@ -48,6 +50,7 @@ export function buildInvitationView(
   const has = { kh: Boolean(families.kh.groom || families.kh.bride), en: Boolean(families.en.groom || families.en.bride) };
   const blocks: InvitationBlock[] = orderedLanguages(viewer, has).map((lang) => ({
     lang,
+    title: t(lang === "kh" ? c.titleKh : c.titleEn) || defaultTitle(lang),
     greeting: t(lang === "kh" ? c.greetingKh : c.greetingEn) || defaultGreeting(lang),
     ...families[lang],
   }));

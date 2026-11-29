@@ -1,3 +1,4 @@
+import { textFor } from "./strings";
 export { InvitationKhmer } from "./Invitation";
 export { AgendaKhmer } from "./Agenda";
 export { LettersKhmer } from "./Letters";
@@ -8,3 +9,5 @@ export { skinFromComponents, componentOwner, variantsForSkin } from "./skin-reso
 export type { ComponentOwner } from "./skin-resolve";
 export { DEFAULT_ORNAMENTS } from "./ornaments/default-ornaments";
 export type { SkinOrnaments, OrnamentProps, DividerProps, CrestProps, IconProps, IconSet, MotionFlavour } from "./skin-ornament-types";
+export const defaultInvitationTitle = (lang: "en" | "kh"): string => textFor(lang, "khmer.invitation.honor");
+export const defaultInvitationGreeting = (lang: "en" | "kh"): string => textFor(lang, "khmer.invitation.formal");

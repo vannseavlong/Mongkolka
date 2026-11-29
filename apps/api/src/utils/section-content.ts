@@ -21,6 +21,7 @@ export const LIMITS = {
   monogram: 8,
   dateLine: 200,
   greeting: 600,
+  title: 200,
   letter: 3000,
   agendaDays: 7,
   agendaItemsPerDay: 20,
@@ -152,6 +153,8 @@ function cleanInvitation(content: Obj): Obj {
     lunarKh: optString(content, "lunarKh", LIMITS.dateLine, "content"),
     solarKh: optString(content, "solarKh", LIMITS.dateLine, "content"),
     startsAt: validateStartsAt(content.startsAt, "startsAt"),
+    titleKh: optString(content, "titleKh", LIMITS.title, "content"),
+    titleEn: optString(content, "titleEn", LIMITS.title, "content"),
     greetingKh: optString(content, "greetingKh", LIMITS.greeting, "content"),
     greetingEn: optString(content, "greetingEn", LIMITS.greeting, "content"),
   });

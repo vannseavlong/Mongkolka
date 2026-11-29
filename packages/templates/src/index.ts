@@ -11,7 +11,7 @@ export * from "./font-presets";
 export * from "./site-fonts";
 export * from "./site-decor";
 export * from "./chrome";
-export { SkinProvider, useSkinOrnaments, SKIN_ORNAMENTS, ornamentsFor, skinFromComponents, componentOwner, variantsForSkin, DEFAULT_ORNAMENTS } from "./sections/khmer";
+export { defaultInvitationGreeting, defaultInvitationTitle, SkinProvider, useSkinOrnaments, SKIN_ORNAMENTS, ornamentsFor, skinFromComponents, componentOwner, variantsForSkin, DEFAULT_ORNAMENTS } from "./sections/khmer";
 export type { SkinOrnaments, OrnamentProps, DividerProps, CrestProps, IconProps, IconSet, MotionFlavour } from "./sections/khmer";
 export { CovenantWishesPage, CovenantPhotosPage, subRoute as guestSubRoute } from "./sections/covenant";
 export type { WallStatus } from "./sections/covenant";

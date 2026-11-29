@@ -5,8 +5,6 @@ import type { SiteDecor } from "../../site-decor";
 import { KbachBackdrop } from "./KbachBackdrop";
 import { useClearGrounds } from "./use-clear-grounds";
 
-const GOLD = "#b8892e";
-
 // Covenant: section grounds and tints become see-through so the page runs unbroken from one section to the next;
 // photo screens (hero, intro stages) keep theirs.
 const SEAMLESS_CSS = `.mk-seamless section:not(.cv-hero):not(.cv-stage){background-color:transparent!important;background-image:none!important}`;
@@ -33,7 +31,7 @@ export function KbachPage({ ground, accent, decor, seamless, children }: { groun
           {SEAMLESS_CSS + CLEAR_CSS}
         </style>
       )}
-      {drawn && <KbachBackdrop color={accent} gold={GOLD} pattern={decor.pattern} corners={decor.corners} />}
+      {drawn && <KbachBackdrop color={accent} ground={ground} pattern={decor.pattern} corners={decor.corners} />}
       {children}
     </div>
   );

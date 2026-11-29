@@ -53,12 +53,12 @@ function Shell({ theme, heading, children }: { theme: Theme; heading: string; ch
       <style href="mk-covenant-css" precedence="mk-covenant">
         {COVENANT_CSS}
       </style>
-      <h2 className="m-0 mb-7 font-bold" style={{ color: theme.accent_color, fontSize: "1.65rem", lineHeight: 1.7, textWrap: "balance" }}>
+      <h2 className="m-0 mb-7 font-bold" style={{ color: theme.accent_color, fontSize: "1.5rem", lineHeight: 1.7, textWrap: "balance" }}>
         {scriptRuns(heading).map((run, i) =>
           run.script === "khmer" ? (
-            <span key={i} lang="km">{run.text}</span>
+            <span key={i} lang="km" style={{ fontSize: "0.82em" }}>{run.text}</span>
           ) : (
-            <span key={i} lang="en" style={{ fontSize: "0.88em", letterSpacing: "0.01em" }}>{run.text}</span>
+            <span key={i} lang="en" style={{ letterSpacing: "0.01em" }}>{run.text}</span>
           ),
         )}
       </h2>

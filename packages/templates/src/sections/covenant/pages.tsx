@@ -56,7 +56,7 @@ function PageFrame({ theme, title, backHref, children }: { theme: Theme; title: 
       <style href="mk-covenant-css" precedence="mk-covenant">
         {COVENANT_CSS}
       </style>
-      <div className="relative px-4 pt-10 text-center">
+      <div className="relative h-[76px]">
         <Back href={backHref} theme={theme} />
       </div>
       <MediaSection theme={theme} id="wall" heading={title}>

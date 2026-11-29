@@ -9,6 +9,17 @@ export const CouplesModel = {
     return adminContext().table("couples").findOne({ where: { couple_id: coupleId } });
   },
 
+  findByDomain(domain: string) {
+    return adminContext().table("couples").findOne({ where: { custom_domain: domain } });
+  },
+
+  /** `null` clears the cell; the sheet library skips empty values in its unique check. */
+  setDomain(coupleId: string, domain: string | null) {
+    return adminContext()
+      .table("couples")
+      .update({ where: { couple_id: coupleId }, data: { custom_domain: domain } });
+  },
+
   create(data: Record<string, unknown>) {
     return adminContext().table("couples").create(data);
   },

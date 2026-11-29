@@ -20,6 +20,9 @@ export const env = {
   VENDOR_GOOGLE_REDIRECT_URI:
     process.env.VENDOR_GOOGLE_REDIRECT_URI ?? "http://localhost:4000/vendor/auth/callback",
 
+  // The platform's own domain (e.g. "mongkolka.com"): couples cannot claim it or its subdomains.
+  ROOT_DOMAIN: process.env.ROOT_DOMAIN ?? "",
+
   ADMIN_FRONTEND_URL: process.env.ADMIN_FRONTEND_URL ?? "http://localhost:3001",
   COUPLE_FRONTEND_URL: process.env.COUPLE_FRONTEND_URL ?? "http://localhost:3002",
   VENDOR_FRONTEND_URL: process.env.VENDOR_FRONTEND_URL ?? "http://localhost:3003",

@@ -130,9 +130,8 @@ See [docs/tasks/template.md](docs/tasks/template.md).
       preview/publish) — `apps/couple`'s `features/website/`.
 - [x] Public site renderer in `apps/web` at `app/[slug]/page.tsx`, backed by
       `GET /public/api/site/:slug` — **path-based, not subdomain-based**: the
-      domain-routing middleware mentioned below was *not* built, so
-      `couples.custom_domain` is schema-only right now. Revisit if custom domains
-      become a real requirement.
+      domain-routing middleware mentioned below was *not* built. Custom domains work
+      without it: the page looks up the couple by hostname.
 - [x] Guest personalization via `?to=`/`?lang=` query params + the language
       toggle (toggle still works after either param).
 - [x] RSVP section writes to the couple's own `guests` table via
@@ -147,8 +146,8 @@ See [docs/tasks/landing.md](docs/tasks/landing.md).
       couple/vendor portals' own login (which already self-registers on first
       Google sign-in — no separate chooser/form was built, see below), plus
       teaser sections linking to the marketplace and template gallery.
-- [ ] Domain routing middleware — not built; public sites are served at
-      `apps/web`'s `/[slug]`, not couple-owned custom domains.
+- [ ] Custom domains — host lookup and the admin field are built; link previews on
+      the domain, couple self-service and Firebase/DNS automation are not.
 - [x] Header/nav with real routes (Marketplace, Templates, About, Contact) —
       no session-derived `userType`, since `apps/web` has no auth session at
       all to derive one from.

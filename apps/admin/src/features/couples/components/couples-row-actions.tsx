@@ -1,6 +1,6 @@
 "use client";
 
-import { Ban, MoreVertical, RotateCcw } from "lucide-react";
+import { Ban, Globe, MoreVertical, RotateCcw } from "lucide-react";
 import { type Row } from "@tanstack/react-table";
 import { toast } from "sonner";
 import { mutate } from "swr";
@@ -37,7 +37,16 @@ export function CouplesRowActions({ row }: { row: Row<Couple> }) {
           <span className="sr-only">Open menu</span>
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-40">
+      <DropdownMenuContent align="end" className="w-44">
+        <DropdownMenuItem
+          onClick={() => {
+            setCurrentRow(couple);
+            setOpen("domain");
+          }}
+        >
+          Custom domain
+          <Globe className="ms-auto size-4" />
+        </DropdownMenuItem>
         {couple.status === "active" ? (
           <DropdownMenuItem
             variant="destructive"

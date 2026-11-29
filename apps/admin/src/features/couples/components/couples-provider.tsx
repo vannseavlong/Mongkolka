@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { useDialogState } from "@mongkolka/ui/hooks/use-dialog-state";
 import type { Couple } from "../data/schema";
 
-type CouplesDialogType = "suspend";
+type CouplesDialogType = "suspend" | "domain";
 
 type CouplesContextType = {
   open: CouplesDialogType | null;

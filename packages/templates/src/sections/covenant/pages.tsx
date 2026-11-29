@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { ArrowLeft } from "lucide-react";
 import type { GuestbookData, Theme } from "../../types";
 import { GuestProvider } from "../../guest-context";
 import { useLanguage } from "../../i18n";
@@ -27,16 +28,18 @@ interface PageProps {
   guestName?: string;
 }
 
+/** The round arrow button, the same as on the all-photos page. */
 function Back({ href, theme }: { href: string; theme: Theme }) {
   const { t } = useLanguage();
   return (
     <a
       href={href}
       aria-label={t("covenant.back")}
-      className="cv-link absolute left-4 top-4 !min-h-11 !px-4 text-sm"
-      style={{ color: theme.accent_color, border: `1px solid ${withAlpha(theme.accent_color, 0.6)}`, backgroundColor: "#ffffff" }}
+      title={t("covenant.back")}
+      className="inline-flex size-11 items-center justify-center rounded-full border transition-colors hover:opacity-80"
+      style={{ borderColor: withAlpha(theme.accent_color, 0.5), color: theme.text_color, backgroundColor: withAlpha("#ffffff", 0.55) }}
     >
-      ←
+      <ArrowLeft className="size-5" aria-hidden />
     </a>
   );
 }
@@ -56,7 +59,7 @@ function PageFrame({ theme, title, backHref, children }: { theme: Theme; title: 
       <style href="mk-covenant-css" precedence="mk-covenant">
         {COVENANT_CSS}
       </style>
-      <div className="relative h-[76px]">
+      <div className="sticky top-0 z-10 flex items-center px-4 py-3 backdrop-blur-md sm:px-8" style={{ backgroundColor: withAlpha(theme.bg_color, 0.78) }}>
         <Back href={backHref} theme={theme} />
       </div>
       <MediaSection theme={theme} id="wall" heading={title}>

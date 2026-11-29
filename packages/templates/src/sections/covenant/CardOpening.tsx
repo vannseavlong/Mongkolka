@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useReducedMotion } from "motion/react";
 import type { OpeningProps } from "../../types";
 import { useLanguage } from "../../i18n";
-import { CINZEL_FONT, KHMER_BODY_FONT, MOUL_FONT } from "../../chrome/fonts";
+import { CINZEL_FONT, GUEST_NAME_FONT, KHMER_BODY_FONT, MOUL_FONT } from "../../chrome/fonts";
 import { mixHex, withAlpha } from "../../chrome/gold";
 import { formatWeddingDate } from "../../format";
 import { foilTextGradient, isDarkColor } from "../khmer/foil";
@@ -162,7 +162,7 @@ export function CovenantCardOpening({ couple, theme, guestGreeting, details, con
             )}
             {guest && (
               <div className="cv-guestbox mt-3">
-                <p className="m-0 break-words" style={{ ...foil, fontFamily: hasKhmer(guest) ? MOUL_FONT : SCRIPT, fontSize: hasKhmer(guest) ? "clamp(1.1rem,5.6vw,1.6rem)" : "clamp(1.7rem,8vw,2.4rem)", lineHeight: hasKhmer(guest) ? 1.9 : 1.2, overflowWrap: "anywhere" }}>
+                <p className="m-0 break-words" style={{ ...foil, fontFamily: GUEST_NAME_FONT, fontWeight: 500, fontSize: hasKhmer(guest) ? "clamp(1.1rem,5.6vw,1.6rem)" : "clamp(1.4rem,6.5vw,2rem)", lineHeight: hasKhmer(guest) ? 1.9 : 1.3, overflowWrap: "anywhere" }}>
                   {guest}
                 </p>
               </div>

@@ -19,58 +19,86 @@ export interface InvitationKhmerProps {
 
 const SCRIPT = 'var(--font-script), "Great Vibes", cursive';
 
-function Family({ family, lang, theme }: { family: FamilyView | null; lang: "en" | "kh"; theme: Theme }) {
+type Lang = "en" | "kh";
+
+/** The parents of one side, as the first lines of the card. */
+function Parents({ family }: { family: FamilyView | null }) {
+  if (!family) return <div />;
+  return (
+    <div className="min-w-0 space-y-1.5 text-[13px] leading-relaxed sm:text-sm">
+      {family.parents.map((line) => (
+        <p key={line} className="m-0 break-words">
+          {line}
+        </p>
+      ))}
+    </div>
+  );
+}
+
+/** "Son of / daughter of" label and the person's name. */
+function Person({ family, lang, theme }: { family: FamilyView | null; lang: Lang; theme: Theme }) {
   const sk = useSkinOrnaments();
-  if (!family) return <div className="row-span-2" />;
+  if (!family?.name) return <div />;
   const label = textFor(lang, family.side === "groom" ? "khmer.invitation.son" : "khmer.invitation.daughter");
   return (
-    // Two rows shared with the other family (subgrid), so both names line up however many parents each side has.
-    <div className="row-span-2 grid min-w-0 grid-rows-subgrid text-[13px] leading-relaxed sm:text-sm">
-      <div className="space-y-1.5 self-center">
-        {family.parents.map((line) => (
-          <p key={line} className="m-0 break-words">
-            {line}
-          </p>
-        ))}
-      </div>
-      {family.name && (
-        <div className="space-y-1.5 self-start">
-          <p className="m-0 pt-3 text-xs opacity-75">{label}</p>
-          <p
-            className="m-0 break-words"
-            style={{
-              ...sk.heading(theme, lang),
-              fontFamily: lang === "kh" ? MOUL_FONT : SCRIPT,
-              fontSize: lang === "kh" ? "1.05rem" : "1.7rem",
-              letterSpacing: "normal",
-              textTransform: "none",
-              lineHeight: lang === "kh" ? 1.9 : 1.25,
-            }}
-          >
-            {family.name}
-          </p>
+    <div className="min-w-0 space-y-1.5">
+      <p className="m-0 text-xs opacity-75">{label}</p>
+      <p
+        className="m-0 break-words"
+        style={{
+          ...sk.heading(theme, lang),
+          fontFamily: lang === "kh" ? MOUL_FONT : SCRIPT,
+          fontSize: lang === "kh" ? "1.05rem" : "1.7rem",
+          letterSpacing: "normal",
+          textTransform: "none",
+          lineHeight: lang === "kh" ? 1.9 : 1.25,
+        }}
+      >
+        {family.name}
+      </p>
+    </div>
+  );
+}
+
+/** Parents, then the welcome text, then the couple with the crest between them. The crest shows once, in the first block. */
+function Block({ block, theme, withCrest, monogram, motion }: { block: InvitationBlock; theme: Theme; withCrest: boolean; monogram: string; motion: string }) {
+  const sk = useSkinOrnaments();
+  const hasParents = Boolean(block.groom?.parents.length || block.bride?.parents.length);
+  const hasPeople = Boolean(block.groom?.name || block.bride?.name);
+  return (
+    <div lang={block.lang === "kh" ? "km" : "en"}>
+      {hasParents && (
+        <div className="grid grid-cols-2 gap-x-4">
+          <Parents family={block.groom} />
+          <Parents family={block.bride} />
+        </div>
+      )}
+      {hasParents && (
+        <div className="my-6">
+          <sk.Divider color={theme.accent_color} />
+        </div>
+      )}
+      <p className="m-0 mb-8 text-sm leading-loose opacity-90">{block.greeting}</p>
+      {hasPeople && (
+        <div className="grid items-center gap-x-3" style={{ gridTemplateColumns: "minmax(0,1fr) auto minmax(0,1fr)" }}>
+          <Person family={block.groom} lang={block.lang} theme={theme} />
+          {withCrest ? (
+            <div className={`mx-auto w-fit ${motion === "float" ? "kh-float" : ""} ${motion === "shimmer" ? "kh-sweep rounded-full" : ""}`}>
+              <sk.Crest color={theme.accent_color} ground={theme.bg_color} label={monogram} size={88} />
+            </div>
+          ) : (
+            <div aria-hidden className="mx-auto h-full w-px self-stretch" style={{ minHeight: 64, backgroundImage: `linear-gradient(180deg, transparent, ${withAlpha(theme.accent_color, 0.75)}, transparent)` }} />
+          )}
+          <Person family={block.bride} lang={block.lang} theme={theme} />
         </div>
       )}
     </div>
   );
 }
 
-function Block({ block, theme }: { block: InvitationBlock; theme: Theme }) {
-  return (
-    <div lang={block.lang === "kh" ? "km" : "en"}>
-      <p className="m-0 mb-6 text-sm italic leading-loose opacity-90">{block.greeting}</p>
-      <div className="grid gap-x-3 gap-y-1.5" style={{ gridTemplateColumns: "minmax(0,1fr) auto minmax(0,1fr)" }}>
-        <Family family={block.groom} lang={block.lang} theme={theme} />
-        <div aria-hidden className="row-span-2 mx-auto h-full w-px self-stretch" style={{ minHeight: 64, backgroundImage: `linear-gradient(180deg, transparent, ${withAlpha(theme.accent_color, 0.75)}, transparent)` }} />
-        <Family family={block.bride} lang={block.lang} theme={theme} />
-      </div>
-    </div>
-  );
-}
-
 /**
- * The formal invitation: crest, then one block per language (yours first) with the groom's family
- * on the left and the bride's on the right, the Khmer lunar and solar date, and a live countdown.
+ * The formal invitation: title, then one block per language (yours first): the parents (groom's side left,
+ * bride's right), the welcome text, and the couple with the crest between them, the Khmer lunar and solar date, and a live countdown.
  * Returns nothing until the couple has filled something in.
  */
 export function InvitationKhmer({ couple, theme, content }: InvitationKhmerProps) {
@@ -83,15 +111,9 @@ export function InvitationKhmer({ couple, theme, content }: InvitationKhmerProps
 
   return (
     <OrnateSection theme={theme} id="invitation">
-      <div className={`mx-auto mb-8 w-fit ${sk.motion === "float" ? "kh-float" : ""} ${sk.motion === "shimmer" ? "kh-sweep rounded-full" : ""}`}>
-        <sk.Crest color={theme.accent_color} ground={theme.bg_color} label={view.monogram} size={116} />
-      </div>
-      <h2 className="m-0 mb-2 text-xl sm:text-2xl" style={sk.heading(theme, language)}>
+      <h2 className="m-0 mb-8 text-xl sm:text-2xl" style={sk.heading(theme, language)}>
         {t("khmer.invitation.heading")}
       </h2>
-      <div className="mb-8">
-        <sk.Divider color={theme.accent_color} />
-      </div>
 
       {view.looseGreeting && <p className="m-0 mb-6 whitespace-pre-line text-sm leading-loose">{view.looseGreeting}</p>}
       {view.blocks.map((block, i) => (
@@ -99,7 +121,7 @@ export function InvitationKhmer({ couple, theme, content }: InvitationKhmerProps
           {i > 0 && (
             <div aria-hidden className="mx-auto my-8 h-px w-24" style={{ backgroundImage: `linear-gradient(90deg, transparent, ${withAlpha(theme.accent_color, 0.75)}, transparent)` }} />
           )}
-          <Block block={block} theme={theme} />
+          <Block block={block} theme={theme} withCrest={i === 0} monogram={view.monogram} motion={sk.motion} />
         </div>
       ))}
 

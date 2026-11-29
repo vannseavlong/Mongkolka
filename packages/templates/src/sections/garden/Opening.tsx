@@ -5,7 +5,7 @@ import { useReducedMotion } from "motion/react";
 import type { OpeningProps } from "../../types";
 import { formatCoupleNames, formatWeddingDate } from "../../format";
 import { useLanguage } from "../../i18n";
-import { CINZEL_FONT, KHMER_BODY_FONT, MOUL_FONT } from "../../chrome/fonts";
+import { CINZEL_FONT, GUEST_NAME_FONT, KHMER_BODY_FONT, MOUL_FONT } from "../../chrome/fonts";
 import { goldGradient, withAlpha } from "../../chrome/gold";
 import { monogramOf } from "../khmer/skin-logic";
 import { Dove, RoseVine } from "./art/Botanicals";
@@ -124,7 +124,7 @@ export function GardenOpening({ couple, theme, guestGreeting, onOpen }: OpeningP
               </p>
               {guest && (
                 <p className="m-0" style={{ color: p.text, fontSize: 14 }}>
-                  {t("khmer.dear")} <span style={foil({ fontFamily: SCRIPT_FONT, fontSize: 24, lineHeight: 1.2 })}>{guest}</span>
+                  {t("khmer.dear")} <span style={foil({ fontFamily: GUEST_NAME_FONT, fontWeight: 500, fontSize: 20, lineHeight: 1.4 })}>{guest}</span>
                 </p>
               )}
               <h1 className="m-0" style={foil({ fontFamily: SCRIPT_FONT, fontWeight: 400, fontSize: "clamp(2rem, 11vw, 2.8rem)", lineHeight: 1.1, overflowWrap: "anywhere" })}>

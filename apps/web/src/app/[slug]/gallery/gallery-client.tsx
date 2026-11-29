@@ -18,6 +18,7 @@ import { PageLoading, PageMessage } from "@/components/loading-state";
 import { guestGreetingFrom } from "@/lib/guest-name";
 import { useRouteParam } from "@/lib/route-param";
 import { useApi } from "@/lib/use-api";
+import { useSiteTitle } from "@/lib/use-site-title";
 import { carryQuery } from "../wall-client";
 import type { PublicSiteResponse } from "../types";
 
@@ -25,6 +26,7 @@ import type { PublicSiteResponse } from "../types";
 export function GalleryClient() {
   const slug = useRouteParam();
   const query = useSearchParams();
+  useSiteTitle(slug);
   const site = useApi<PublicSiteResponse>(slug ? `/public/api/site/${encodeURIComponent(slug)}` : null);
 
   if (site.status === "not-found") return <PageMessage withChrome={false} title="Page not found" body="This wedding website doesn't exist or isn't published." />;

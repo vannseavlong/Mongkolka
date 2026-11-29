@@ -10,6 +10,7 @@ import { guestGreetingFrom } from "@/lib/guest-name";
 import { isMainHost } from "@/lib/hosts";
 import { useRouteParam } from "@/lib/route-param";
 import { useApi } from "@/lib/use-api";
+import { useSiteTitle } from "@/lib/use-site-title";
 import { SiteView } from "./site-view";
 import type { PublicSiteResponse } from "./types";
 
@@ -45,6 +46,7 @@ function useSlug(): { slug: string | undefined; failed: boolean } {
 export function SlugClient() {
   const query = useSearchParams();
   const { slug, failed } = useSlug();
+  useSiteTitle(slug);
   const state = useApi<PublicSiteResponse>(slug ? `/public/api/site/${encodeURIComponent(slug)}` : null);
 
   if (failed || state.status === "not-found") {

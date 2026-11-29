@@ -14,6 +14,7 @@ export const FONT_ROLES = [
       { id: "moul", name: "Moul" },
       { id: "moulpali", name: "Moulpali" },
       { id: "koulen", name: "Koulen" },
+      { id: "kantumruy", name: "Kantumruy Pro" },
     ],
     vars: ["--font-moul"],
   },

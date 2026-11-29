@@ -7,5 +7,7 @@
  */
 export const MOUL_FONT = 'var(--font-moul, "Moul"), "Moul", var(--font-khmer, "Noto Serif Khmer"), "Noto Serif Khmer", serif';
 export const KHMER_BODY_FONT = 'var(--font-battambang, "Battambang"), "Battambang", var(--font-khmer, "Noto Serif Khmer"), "Noto Serif Khmer", serif';
+/** Plain, easy-to-read face for a guest name from the link: Jost for Latin, Battambang for Khmer (per-glyph fallback). */
+export const GUEST_NAME_FONT = 'var(--font-label, "Jost"), "Jost", var(--font-battambang, "Battambang"), "Battambang", system-ui, sans-serif';
 export const CINZEL_FONT = 'var(--font-cinzel, "Cinzel"), "Cinzel", "Cormorant Garamond", Georgia, serif';
 export const ROUNDED_FONT = 'var(--font-rounded, "Fredoka"), "Fredoka", var(--font-battambang, "Battambang"), "Battambang", system-ui, sans-serif';

@@ -2,13 +2,13 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { motion, useReducedMotion } from "motion/react";
+import { GUEST_NAME_FONT } from "../../chrome/fonts";
 import type { OpeningProps } from "../../types";
 import { formatCoupleNames, formatWeddingDate } from "../../format";
 import { useLanguage } from "../../i18n";
 import { Cross, DISPLAY_FONT, FoilText, GoldDivider, Petals, gracePalette, nameFont } from "./shared";
 
 const OPEN_MS = 1300;
-const KHMER = /[ក-៿]/;
 
 const FOCUS_CSS =
   ".grace-open-btn:focus-visible{outline:2px solid var(--grace-open-accent);outline-offset:4px}" +
@@ -21,6 +21,8 @@ const FOCUS_CSS =
  * Both door copies are inert, aria-hidden visuals; one unclipped transparent layer above them
  * holds the real button (so the whole button is clickable and its focus ring is not clipped).
  */
+const KHMER = /[ក-៿]/;
+
 export function GraceOpening({ couple, theme, guestGreeting, onOpen }: OpeningProps) {
   const { t, language } = useLanguage();
   const reduce = useReducedMotion();
@@ -76,7 +78,7 @@ export function GraceOpening({ couple, theme, guestGreeting, onOpen }: OpeningPr
 
             <p
               className="mt-[7cqw] max-w-full text-[clamp(0.8rem,7.2cqw,1.9rem)] leading-snug"
-              style={{ color: p.accent, fontFamily: guest ? fontFor(guest) : nameFont(language), ...wrap, ...ghostText }}
+              style={{ color: p.accent, fontFamily: guest ? GUEST_NAME_FONT : nameFont(language), ...wrap, ...ghostText }}
             >
               {guest ? `${t("opening.dear")} ${guest},` : t("grace.opening.invited")}
             </p>

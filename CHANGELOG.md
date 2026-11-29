@@ -2,6 +2,13 @@
 
 Merges to `main` across all projects, newest first. Tags: `[Web]`/`[API]`/`[Admin]`. Format and rules: `Tasks/README.md`.
 
+## 2026-11-29 · [Web] feat(templates): readable guest name, invitation layout, site tab title
+- Owner: SNLRLONG
+- Task: none (direct request)
+- Branch/PR: main (no PR)
+- What changed: published site tab shows the couple's slug (Vutha-Sonita) instead of Mongkolka. Guest name in the Cream, Covenant, Garden, Sakura and Grace openings uses a plain face (Jost for English, Battambang for Khmer). Khmer invitation section reordered: title, parents, welcome text, then the couple with the crest between them; no italic. Kantumruy Pro added as a Khmer heading font choice
+- Needs: web and couple deployed 2026-11-29. Not checked at 360px
+
 ## 2026-11-29 · [Web] feat(templates): per-event photo cards and one guest page
 - Owner: SNLRLONG
 - Task: none (direct request)

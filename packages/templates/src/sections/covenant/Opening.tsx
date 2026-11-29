@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import { useReducedMotion } from "motion/react";
 import type { OpeningProps } from "../../types";
 import { useLanguage } from "../../i18n";
-import { CINZEL_FONT, KHMER_BODY_FONT, MOUL_FONT } from "../../chrome/fonts";
+import { CINZEL_FONT, GUEST_NAME_FONT, KHMER_BODY_FONT, MOUL_FONT } from "../../chrome/fonts";
 import { withAlpha } from "../../chrome/gold";
 import { foilTextGradient, isDarkColor } from "../khmer/foil";
 import { COVENANT_CSS } from "./covenant-styles";
@@ -173,7 +173,7 @@ export function CovenantOpening({ couple, theme, guestGreeting, content, onOpen 
             </p>
             <p
               className="m-0 break-words"
-              style={{ ...foil, fontFamily: hasKhmer(guest) ? MOUL_FONT : SCRIPT, fontSize: hasKhmer(guest) ? "clamp(1.15rem,6vw,1.6rem)" : "clamp(1.8rem,9vw,2.6rem)", lineHeight: hasKhmer(guest) ? 1.9 : 1.2, overflowWrap: "anywhere" }}
+              style={{ ...foil, fontFamily: GUEST_NAME_FONT, fontWeight: 500, fontSize: hasKhmer(guest) ? "clamp(1.15rem,6vw,1.6rem)" : "clamp(1.5rem,7.5vw,2.2rem)", lineHeight: hasKhmer(guest) ? 1.9 : 1.3, overflowWrap: "anywhere" }}
             >
               {guest}
             </p>

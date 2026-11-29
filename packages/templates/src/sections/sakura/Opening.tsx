@@ -5,7 +5,7 @@ import { useReducedMotion } from "motion/react";
 import type { OpeningProps } from "../../types";
 import { useLanguage } from "../../i18n";
 import { formatWeddingDate } from "../../format";
-import { CINZEL_FONT, KHMER_BODY_FONT, MOUL_FONT } from "../../chrome/fonts";
+import { CINZEL_FONT, GUEST_NAME_FONT, KHMER_BODY_FONT, MOUL_FONT } from "../../chrome/fonts";
 import { monogramOf } from "../khmer/skin-logic";
 import { SakuraCrest } from "./ornaments/Crest";
 import { SakuraArtStyle } from "./SakuraArtStyle";
@@ -87,7 +87,7 @@ export function SakuraOpening({ couple, theme, guestGreeting, onOpen }: OpeningP
             <span className="block text-[11px] uppercase opacity-70" style={{ letterSpacing: kh ? "normal" : "0.22em", fontFamily: kh ? KHMER_BODY_FONT : CINZEL_FONT }}>
               {t("khmer.dear")}
             </span>
-            <span className="block text-[1.7rem] leading-tight" style={{ ...foil, fontFamily: nameFont(guest) }}>
+            <span className="block text-[1.7rem] leading-tight" style={{ ...foil, fontFamily: GUEST_NAME_FONT, fontWeight: 500 }}>
               {guest}
             </span>
           </p>

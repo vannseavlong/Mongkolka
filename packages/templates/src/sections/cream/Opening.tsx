@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useReducedMotion } from "motion/react";
 import type { OpeningProps } from "../../types";
-import { CINZEL_FONT, KHMER_BODY_FONT, MOUL_FONT } from "../../chrome/fonts";
+import { CINZEL_FONT, GUEST_NAME_FONT, KHMER_BODY_FONT, MOUL_FONT } from "../../chrome/fonts";
 import { withAlpha } from "../../chrome/gold";
 import { formatCoupleNames } from "../../format";
 import { useLanguage } from "../../i18n";
@@ -161,7 +161,7 @@ export function CreamOpening({ couple, theme, guestGreeting, onOpen }: OpeningPr
                   </p>
                   <p
                     className="m-0"
-                    style={{ ...foilText, fontFamily: nameFamily(guest), fontSize: isKhmerText(guest) ? "1.5em" : "2em", lineHeight: isKhmerText(guest) ? 1.8 : 1.15, overflowWrap: "anywhere" }}
+                    style={{ ...foilText, fontFamily: GUEST_NAME_FONT, fontWeight: 500, fontSize: isKhmerText(guest) ? "1.5em" : "2em", lineHeight: isKhmerText(guest) ? 1.8 : 1.15, overflowWrap: "anywhere" }}
                   >
                     {guest}
                   </p>

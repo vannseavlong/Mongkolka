@@ -18,6 +18,15 @@ export default defineTable({
     confirmed_date: date(),
     group: string().enum(['family', 'friends', 'colleagues', 'neighbors', 'other']),
     notes: string(),
+    // From the couple's own guest tracker: who they are to the couple, how they are reached and invited,
+    // and how many people the invitation covers.
+    relationship: string(),
+    contact_method: string().enum(['phone', 'telegram', 'facebook', 'other']),
+    facebook: string(),
+    invitation_method: string().enum(['personal', 'online']),
+    invitation_sent: boolean().default(false),
+    people_invited: number().default(0),
+    expected_guests: number().default(1),
     // Wedding gifts (cash is the norm at Cambodian weddings). `reported` = the guest said
     // so from the website and the couple hasn't confirmed it yet.
     gift_status: string().enum(['none', 'reported', 'received']).default('none'),

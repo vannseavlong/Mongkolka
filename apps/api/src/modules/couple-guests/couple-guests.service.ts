@@ -10,6 +10,13 @@ export interface CreateGuestInput {
   plus_one_name?: string;
   group?: string;
   notes?: string;
+  relationship?: string;
+  contact_method?: "phone" | "telegram" | "facebook" | "other";
+  facebook?: string;
+  invitation_method?: "personal" | "online";
+  invitation_sent?: boolean;
+  people_invited?: number;
+  expected_guests?: number;
   gift_status?: "none" | "reported" | "received";
   gift_type?: "cash" | "gift" | "other";
   gift_amount?: number;

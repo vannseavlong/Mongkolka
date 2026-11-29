@@ -33,14 +33,52 @@ export const guestsColumns: ColumnDef<Guest>[] = [
       ),
   },
   {
+    accessorKey: "relationship",
+    header: ({ column }) => <DataTableColumnHeader column={column} title="Relationship" />,
+    cell: ({ row }) => <span className="text-sm">{row.original.relationship || "—"}</span>,
+  },
+  {
     accessorKey: "phone",
     header: ({ column }) => <DataTableColumnHeader column={column} title="Contact" />,
     cell: ({ row }) => (
       <div className="text-sm">
         {row.original.phone && <div>{row.original.phone}</div>}
         {row.original.telegram && <div className="text-muted-foreground">{row.original.telegram}</div>}
+        {row.original.contact_method && (
+          <div className="text-muted-foreground capitalize">
+            {row.original.contact_method}
+            {row.original.facebook ? ` · ${row.original.facebook}` : ""}
+          </div>
+        )}
       </div>
     ),
+  },
+  {
+    accessorKey: "invitation_method",
+    header: ({ column }) => <DataTableColumnHeader column={column} title="Invitation" />,
+    cell: ({ row }) => {
+      const g = row.original;
+      if (!g.invitation_method && !g.invitation_sent) return <span className="text-muted-foreground">—</span>;
+      return (
+        <div className="text-sm">
+          {g.invitation_method && <div className="capitalize">{g.invitation_method}</div>}
+          <div className={g.invitation_sent ? "text-emerald-700" : "text-muted-foreground"}>{g.invitation_sent ? "Sent" : "Not sent"}</div>
+        </div>
+      );
+    },
+  },
+  {
+    accessorKey: "expected_guests",
+    header: ({ column }) => <DataTableColumnHeader column={column} title="Guests" />,
+    cell: ({ row }) => {
+      const g = row.original;
+      return (
+        <div className="text-sm">
+          <div>{g.expected_guests || 1} expected</div>
+          {!!g.people_invited && <div className="text-muted-foreground">{g.people_invited} invited</div>}
+        </div>
+      );
+    },
   },
   {
     accessorKey: "status",

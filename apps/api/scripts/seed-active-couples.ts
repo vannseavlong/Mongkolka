@@ -4,6 +4,7 @@
  *   pnpm --filter api exec tsx scripts/seed-active-couples.ts <seed-file>            # dry run, writes nothing
  *   pnpm --filter api exec tsx scripts/seed-active-couples.ts <seed-file> --apply    # insert missing rows
  *   ... --apply --upsert                                                             # also overwrite existing rows
+ *   ... --slug <slug>                                                                # only that couple (real client data)
  *
  * The seed file has the `lsdb seed` shape, with couple tables only. The first column of each row is
  * the match key and must be unique. Writes to the sheets of the ADMIN_SHEET_ID in `.env`.
@@ -40,15 +41,20 @@ async function loadSeed(file: string): Promise<SeedData> {
 
 async function main() {
   const args = process.argv.slice(2);
-  const unknown = args.filter((a) => a.startsWith("--") && a !== "--apply" && a !== "--upsert");
-  const file = args.find((a) => !a.startsWith("--"));
-  if (!file || unknown.length) throw new Error("usage: seed-active-couples.ts <seed-file> [--apply] [--upsert]");
+  const slugAt = args.indexOf("--slug");
+  const slug = slugAt >= 0 ? args[slugAt + 1] : undefined;
+  if (slugAt >= 0 && (!slug || slug.startsWith("--"))) throw new Error("--slug needs a couple slug");
+  const rest = args.filter((a, i) => a !== "--slug" && i !== slugAt + 1 || slugAt < 0);
+  const unknown = rest.filter((a) => a.startsWith("--") && a !== "--apply" && a !== "--upsert");
+  const file = rest.find((a) => !a.startsWith("--"));
+  if (!file || unknown.length) throw new Error("usage: seed-active-couples.ts <seed-file> [--apply] [--upsert] [--slug <slug>]");
   const apply = args.includes("--apply");
   const upsert = args.includes("--upsert");
 
   const data = await loadSeed(file);
   const couples = await CouplesModel.findMany();
-  const targets = selectSeedTargets(couples);
+  const targets = selectSeedTargets(couples).filter((t) => !slug || t.slug === slug);
+  if (slug && targets.length === 0) throw new Error(`no active couple with slug "${slug}"`);
   const rowCount = Object.values(data).reduce((n, rows) => n + rows.length, 0);
 
   console.log(`admin sheet: ${env.ADMIN_SHEET_ID}`);

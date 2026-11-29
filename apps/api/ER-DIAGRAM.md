@@ -227,6 +227,13 @@ erDiagram
         date confirmed_date
         string group
         string notes
+        string relationship
+        string contact_method
+        string facebook
+        string invitation_method
+        boolean invitation_sent
+        number people_invited
+        number expected_guests
         string gift_status
         string gift_type
         number gift_amount

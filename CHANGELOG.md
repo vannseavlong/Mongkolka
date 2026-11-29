@@ -2,6 +2,13 @@
 
 Merges to `main` across all projects, newest first. Tags: `[Web]`/`[API]`/`[Admin]`. Format and rules: `Tasks/README.md`.
 
+## 2026-11-29 · [Web] fix(templates): cross divider on the letters
+- Owner: SNLRLONG
+- Task: Tasks/5-done/Web-letters-divider.md
+- Branch/PR: fix/letters-divider, merged to main (no PR)
+- What changed: both letter headings carry the cross-and-blossoms divider
+- Needs: web and couple deploy
+
 ## 2026-11-29 · [Web] fix(templates): simple ornaments back, new corner on page edges
 - Owner: SNLRLONG
 - Task: Tasks/4-testing/Web-simple-ornaments.md

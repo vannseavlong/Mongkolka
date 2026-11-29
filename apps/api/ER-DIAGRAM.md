@@ -260,6 +260,8 @@ erDiagram
         string dress_code
         string map_url
         string venue_image_url
+        string ceremony_image_url
+        string reception_image_url
         string site_template_id
         json theme_override
         string photo_uploads

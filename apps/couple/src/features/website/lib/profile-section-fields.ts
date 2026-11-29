@@ -18,6 +18,8 @@ export const PROFILE_SECTION_FIELDS = {
     "dress_code",
     "map_url",
     "venue_image_url",
+    "ceremony_image_url",
+    "reception_image_url",
   ],
 } as const;
 
@@ -26,7 +28,7 @@ export type ProfileFieldName = (typeof PROFILE_SECTION_FIELDS)[ProfileSectionKey
 export type ProfileSectionValues = Record<string, string>;
 
 /** Fields that end up as an href/src on the public site: https only (the server checks again). */
-const HTTPS_FIELDS: readonly string[] = ["map_url", "venue_image_url"];
+const HTTPS_FIELDS: readonly string[] = ["map_url", "venue_image_url", "ceremony_image_url", "reception_image_url"];
 export const HTTPS_ERROR = "Must start with https://";
 
 export const isProfileSection = (key: WebsiteSectionKey): key is ProfileSectionKey =>

@@ -11,7 +11,7 @@ import { formatWeddingDate } from "../../format";
 import type { SectionKey, Theme } from "../../types";
 import { initialOf, sealMonogram } from "../hero/envelope-logic";
 import { activeColumn, columnRatios, homeLimit, inColumns } from "./gallery-logic";
-import { guestInitial, tabFor, wallCounts } from "./wall-logic";
+import { guestInitial, wallPhotos } from "./wall-logic";
 import { directionsUrl, letterView, mapImage, mapPlace, noteView, pickText } from "./text-logic";
 import { openingTitle } from "./opening-text";
 
@@ -73,14 +73,12 @@ describe("home page photo limit and columns", () => {
 });
 
 describe("guest wall logic", () => {
-  it("names the initial, the tab and the counts", () => {
+  it("names the initial and keeps only photos with a link", () => {
     assert.equal(guestInitial(" sokha"), "S");
     assert.equal(guestInitial("សុខា"), "ស");
     assert.equal(guestInitial(""), "♥");
-    assert.equal(tabFor("photos"), "photos");
-    assert.equal(tabFor("anything"), "wishes");
-    const c = wallCounts({ photos: [{ photo_id: "a", url: "https://x/a.jpg" }, { photo_id: "b", url: "" }], wishes: [{ wish_id: "1", name: "A", message: "hi" }, { wish_id: "2", name: "B", message: " " }] } as never);
-    assert.deepEqual(c, { wishes: 1, photos: 1 });
+    const photos = wallPhotos({ photos: [{ photo_id: "a", url: "https://x/a.jpg" }, { photo_id: "b", url: "" }], wishes: [] } as never);
+    assert.equal(photos.length, 1);
   });
 });
 

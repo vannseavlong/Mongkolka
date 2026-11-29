@@ -20,6 +20,8 @@ export interface PreviewProfile {
   dress_code: string | null;
   map_url?: string | null;
   venue_image_url?: string | null;
+  ceremony_image_url?: string | null;
+  reception_image_url?: string | null;
 }
 
 /**
@@ -46,6 +48,8 @@ export function buildPreviewContent(sectionKey: SectionKey, profile: PreviewProf
         dressCode: profile.dress_code ?? undefined,
         mapUrl: profile.map_url ?? undefined,
         venueImageUrl: profile.venue_image_url ?? undefined,
+        ceremonyImageUrl: profile.ceremony_image_url ?? undefined,
+        receptionImageUrl: profile.reception_image_url ?? undefined,
       };
     default:
       return {};

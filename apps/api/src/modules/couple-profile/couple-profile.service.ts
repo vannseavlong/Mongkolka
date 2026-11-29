@@ -21,6 +21,8 @@ export interface CoupleProfileUpdateInput {
   dress_code?: string;
   map_url?: string | null;
   venue_image_url?: string | null;
+  ceremony_image_url?: string | null;
+  reception_image_url?: string | null;
   photo_uploads?: string;
   photo_max_per_guest?: number;
   photo_max_size_mb?: number;
@@ -54,7 +56,7 @@ export const CoupleProfileService = {
       CoupleProfileModel.findOwnProfile(actorSheetId),
     ]);
     const merged: Record<string, unknown> = { ...catalog, ...profile };
-    for (const field of ["cover_photo_url", "venue_image_url"]) {
+    for (const field of ["cover_photo_url", "venue_image_url", "ceremony_image_url", "reception_image_url"]) {
       if (typeof merged[field] === "string") merged[field] = toPublicUrl(merged[field] as string);
     }
     return merged as typeof catalog & typeof profile;
@@ -85,6 +87,10 @@ export const CoupleProfileService = {
     if (input.map_url !== undefined) profileFields.map_url = httpsUrlOrNull(input.map_url, "map_url");
     if (input.venue_image_url !== undefined)
       profileFields.venue_image_url = ownPathOrHttpsUrl(input.venue_image_url, "venue_image_url");
+    if (input.ceremony_image_url !== undefined)
+      profileFields.ceremony_image_url = ownPathOrHttpsUrl(input.ceremony_image_url, "ceremony_image_url");
+    if (input.reception_image_url !== undefined)
+      profileFields.reception_image_url = ownPathOrHttpsUrl(input.reception_image_url, "reception_image_url");
     if (input.photo_uploads !== undefined) {
       if (!(PHOTO_UPLOAD_MODES as readonly string[]).includes(input.photo_uploads)) {
         throw new Error("photo_uploads must be off, auto or pending");

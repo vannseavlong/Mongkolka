@@ -133,7 +133,7 @@ describe("skinned sections render in every skin, both languages", () => {
         assert.ok(s.includes("We met on a rainy afternoon"), "story text");
         assert.ok(s.includes('id="story"'));
         const d = render("details", "details_skin", skin, lang, { couple: SAMPLE_COUPLE, content: details });
-        assert.ok(d.includes("Riverside Garden") && d.includes('href="https://maps.example.com/x"'));
+        assert.ok(d.includes("Riverside Garden") && !d.includes("maps.example.com"));
         const r = render("rsvp", "rsvp_skin", skin, lang, { content: { customMessage: "See you!", deadline: "2026-11-01" }, onSubmit: async () => {} });
         assert.ok(r.includes("See you!") && r.includes("<form") && r.includes('id="sk-rsvp-name"'));
         const f = render("footer", "footer_skin", skin, lang, { couple: SAMPLE_COUPLE, content: { message: "Thank you.", hashtag: "#AlexAndSam" } });

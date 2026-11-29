@@ -35,6 +35,8 @@ function buildContent(sectionKey: SectionKey, profile: PublicSiteResponse["profi
         dressCode: profile?.dress_code ?? undefined,
         mapUrl: profile?.map_url ?? undefined,
         venueImageUrl: profile?.venue_image_url ?? undefined,
+        ceremonyImageUrl: profile?.ceremony_image_url ?? undefined,
+        receptionImageUrl: profile?.reception_image_url ?? undefined,
       };
     case "verse":
     case "video":

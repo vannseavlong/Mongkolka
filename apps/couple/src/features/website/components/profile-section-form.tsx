@@ -23,6 +23,7 @@ import { PROFILE_KEY } from "./asset-library-api";
 import { AssetPicker } from "./asset-picker";
 
 type FieldSpec = { name: string; label: string; type?: string; placeholder?: string; hint?: string; multiline?: boolean; narrow?: boolean };
+const IMAGE_FIELDS = ["venue_image_url", "ceremony_image_url", "reception_image_url"];
 type Group = { title?: string; fields: FieldSpec[] };
 
 /** Fields grouped the way a couple thinks about them: one card per part of the day, then the place itself. */
@@ -43,6 +44,7 @@ const GROUPS: Record<ProfileSectionKey, Group[]> = {
         { name: "ceremony_time", label: "Time", placeholder: "9:00 AM", narrow: true },
         { name: "ceremony_venue", label: "Venue" },
         { name: "ceremony_address", label: "Address", placeholder: "Used for the directions button" },
+        { name: "ceremony_image_url", label: "Photo", placeholder: "https://…", hint: "Optional. Falls back to the venue photo." },
       ],
     },
     {
@@ -51,6 +53,7 @@ const GROUPS: Record<ProfileSectionKey, Group[]> = {
         { name: "reception_time", label: "Time", placeholder: "6:00 PM", narrow: true },
         { name: "reception_venue", label: "Venue" },
         { name: "reception_address", label: "Address" },
+        { name: "reception_image_url", label: "Photo", placeholder: "https://…", hint: "Optional. Falls back to the venue photo." },
       ],
     },
     {
@@ -69,7 +72,7 @@ export function ProfileSectionForm({ sectionKey, profile, onSaved }: { sectionKe
   const [values, setValues] = useState<ProfileSectionValues>(() => profileSectionValues(sectionKey, profile));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
-  const [pickerOpen, setPickerOpen] = useState(false);
+  const [pickerField, setPickerField] = useState<string | null>(null);
   const pickerButtonRef = useRef<HTMLButtonElement>(null);
 
   const set = (name: string, value: string) => {
@@ -125,8 +128,8 @@ export function ProfileSectionForm({ sectionKey, profile, onSaved }: { sectionKe
                         className={f.narrow ? "max-w-40" : undefined}
                       />
                     )}
-                    {f.name === "venue_image_url" && (
-                      <Button ref={pickerButtonRef} type="button" variant="outline" className="shrink-0" onClick={() => setPickerOpen(true)}>
+                    {IMAGE_FIELDS.includes(f.name) && (
+                      <Button type="button" variant="outline" className="shrink-0" onClick={(e) => { pickerButtonRef.current = e.currentTarget; setPickerField(f.name); }}>
                         <ImagePlus className="size-4" /> Library
                       </Button>
                     )}
@@ -140,12 +143,12 @@ export function ProfileSectionForm({ sectionKey, profile, onSaved }: { sectionKe
         </fieldset>
       ))}
       <AssetPicker
-        open={pickerOpen}
-        onOpenChange={setPickerOpen}
-        title="Choose a venue photo"
+        open={pickerField !== null}
+        onOpenChange={(open) => !open && setPickerField(null)}
+        title="Choose a photo"
         multiple={false}
         returnFocusRef={pickerButtonRef}
-        onConfirm={(urls) => urls[0] && set("venue_image_url", urls[0])}
+        onConfirm={(urls) => urls[0] && pickerField && set(pickerField, urls[0])}
       />
       <DialogFooter>
         <Button type="submit" disabled={saving}>

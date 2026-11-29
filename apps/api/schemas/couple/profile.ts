@@ -18,6 +18,9 @@ export default defineTable({
     // https link to the venue on a map, and a venue photo; validated in couple-profile.service.
     map_url: string(),
     venue_image_url: string(),
+    // Optional per-event photos (own path or https); an event without one falls back to venue_image_url.
+    ceremony_image_url: string(),
+    reception_image_url: string(),
     // Which site_templates row this couple picked. Not a ref() — cross-sheet, same
     // reasoning as website_sections.component_id.
     site_template_id: string(),

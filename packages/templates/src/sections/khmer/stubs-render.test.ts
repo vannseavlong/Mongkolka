@@ -44,10 +44,10 @@ describe("skin and Khmer section stubs", () => {
     }
   });
 
-  it("details only links https map URLs", () => {
-    const bad = render("details", "details_khmer", "en", { ceremonyVenue: "Hall", mapUrl: "javascript:alert(1)" });
-    assert.ok(!bad.includes("javascript:"));
-    const good = render("details", "details_khmer", "en", { ceremonyVenue: "Hall", mapUrl: "https://maps.example.com/x" });
-    assert.ok(good.includes('href="https://maps.example.com/x"'));
+  it("details never renders a map link, even for an https URL", () => {
+    for (const mapUrl of ["javascript:alert(1)", "https://maps.example.com/x"]) {
+      const html = render("details", "details_khmer", "en", { ceremonyVenue: "Hall", mapUrl });
+      assert.ok(html.includes("Hall") && !html.includes("javascript:") && !html.includes("maps.example.com"));
+    }
   });
 });

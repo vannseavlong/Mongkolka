@@ -20,6 +20,8 @@ export interface PublicSiteResponse {
     dress_code: string | null;
     map_url?: string | null;
     venue_image_url?: string | null;
+    ceremony_image_url?: string | null;
+    reception_image_url?: string | null;
     site_template_id: string | null;
     theme_override: PartialTheme | null;
     /** Language the site opens in; null/absent = Khmer. */

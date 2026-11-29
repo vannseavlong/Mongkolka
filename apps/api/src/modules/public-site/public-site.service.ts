@@ -29,7 +29,7 @@ async function findPublishedCoupleBySlug(slug: string) {
 /** The profile's image fields with the API address in front of our own paths. */
 function exposeProfileUrls<T extends Record<string, unknown>>(profile: T): T {
   const out: Record<string, unknown> = { ...profile };
-  for (const field of ["cover_photo_url", "venue_image_url"]) {
+  for (const field of ["cover_photo_url", "venue_image_url", "ceremony_image_url", "reception_image_url"]) {
     if (typeof out[field] === "string") out[field] = toPublicUrl(out[field] as string);
   }
   return out as T;

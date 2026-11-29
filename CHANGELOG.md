@@ -2,6 +2,13 @@
 
 Merges to `main` across all projects, newest first. Tags: `[Web]`/`[API]`/`[Admin]`. Format and rules: `Tasks/README.md`.
 
+## 2026-11-29 · [Web] feat(templates): per-event photo cards and one guest page
+- Owner: SNLRLONG
+- Task: none (direct request)
+- Branch/PR: main (no PR)
+- What changed: event details show one card per event (own photo, name, time, place name) with no map link, address or dress code. New optional `ceremony_image_url` / `reception_image_url` on the couple profile (API, builder form, public site), falling back to the venue photo. Covenant guest page has no tabs: photos and wishes together, empty parts hidden, couple header with a back button. New `apps/api/scripts/sync-active-couples.ts` adds columns to active couples' sheets only
+- Needs: columns already synced to active couples. API deploys from main (Render); web and couple deployed with this entry. Not checked at 360px
+
 ## 2026-11-29 · [Admin] feat(admin): set a couple's custom domain
 - Owner: SNLRLONG
 - Task: Tasks/5-done/Admin-custom-domain.md

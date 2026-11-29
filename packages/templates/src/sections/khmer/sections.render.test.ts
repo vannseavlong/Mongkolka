@@ -89,10 +89,15 @@ describe("letters_khmer", () => {
 });
 
 describe("details_khmer", () => {
-  it("shows cards, dress code and only an https map link", () => {
-    const html = render("details", "details_khmer", "en", { ceremonyVenue: "Hall", ceremonyTime: "9:00", dressCode: "Formal", mapUrl: "https://maps.example/x", venueImageUrl: "http://insecure/x.jpg" });
-    assert.ok(html.includes("Hall") && html.includes("Formal") && html.includes('href="https://maps.example/x"'));
-    assert.ok(!html.includes("insecure"), "non-https venue image is dropped");
+  it("renders one card per event with its own photo and no map link or dress code", () => {
+    const html = render("details", "details_khmer", "en", {
+      ceremonyVenue: "Hall", ceremonyTime: "9:00", receptionVenue: "Garden", receptionTime: "5:00",
+      ceremonyImageUrl: "https://img.example/c.jpg", venueImageUrl: "https://img.example/v.jpg",
+      dressCode: "Formal", mapUrl: "https://maps.example/x", ceremonyAddress: "https://share.example/a",
+    });
+    assert.ok(html.includes("Hall") && html.includes("Garden"));
+    assert.ok(html.includes("img.example/c.jpg") && html.includes("img.example/v.jpg"), "own photo, then shared fallback");
+    assert.ok(!html.includes("Formal") && !html.includes("maps.example") && !html.includes("share.example"));
   });
 });
 

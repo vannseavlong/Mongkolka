@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import type { CoupleInfo, GuestbookData, GuestbookResult, GuestbookSubmission, Theme } from "../../types";
 import { GuestProvider, useGuest } from "../../guest-context";
 import { useLanguage } from "../../i18n";
@@ -8,7 +8,6 @@ import { KHMER_BODY_FONT } from "../../chrome/fonts";
 import { withAlpha } from "../../chrome/gold";
 import { formatCoupleNames } from "../../format";
 import { SkinProvider, useSkinOrnaments } from "../khmer/skin-context";
-import { mediaTones } from "../skinned/gallery-tones";
 import { MediaSection } from "../skinned/gallery-section";
 import { SkinCard } from "../skinned/guestbook-card";
 import { useGuestbookForm } from "../skinned/guestbook-form";
@@ -18,7 +17,7 @@ import { COVENANT_CSS } from "./covenant-styles";
 import { Cross } from "./cross";
 import { wishesWithWords } from "./memories-logic";
 import { LazyImage, masonryRatio } from "./lazy-image";
-import { tabFor, wallCounts, wallPhotos, type WallTab } from "./wall-logic";
+import { wallPhotos } from "./wall-logic";
 import { WishCard } from "./wish-card";
 
 export type WallStatus = "loading" | "ready" | "error";
@@ -39,8 +38,13 @@ interface PageProps {
 function Back({ href, theme }: { href: string; theme: Theme }) {
   const { t } = useLanguage();
   return (
-    <a href={href} className="cv-link" style={{ color: theme.accent_color, border: `1px solid ${withAlpha(theme.accent_color, 0.6)}`, backgroundColor: "#ffffff" }}>
-      ← {t("covenant.back")}
+    <a
+      href={href}
+      aria-label={t("covenant.back")}
+      className="cv-link absolute left-4 top-4 !min-h-11 !px-4 text-sm"
+      style={{ color: theme.accent_color, border: `1px solid ${withAlpha(theme.accent_color, 0.6)}`, backgroundColor: "#ffffff" }}
+    >
+      ← {t("covenant.backShort")}
     </a>
   );
 }
@@ -53,7 +57,7 @@ function Notice({ children }: { children: ReactNode }) {
   );
 }
 
-function PageFrame({ theme, couple, title, intro, backHref, children }: { theme: Theme; couple: CoupleInfo; title: string; intro: string; backHref: string; children: ReactNode }) {
+function PageFrame({ theme, couple, title, backHref, children }: { theme: Theme; couple: CoupleInfo; title: string; backHref: string; children: ReactNode }) {
   const sk = useSkinOrnaments();
   const { language } = useLanguage();
   return (
@@ -61,7 +65,8 @@ function PageFrame({ theme, couple, title, intro, backHref, children }: { theme:
       <style href="mk-covenant-css" precedence="mk-covenant">
         {COVENANT_CSS}
       </style>
-      <div className="px-4 pt-10 text-center">
+      <div className="relative px-4 pt-10 text-center">
+        <Back href={backHref} theme={theme} />
         <div className="mx-auto w-fit">
           <Cross color={theme.accent_color} size={56} glow />
         </div>
@@ -69,12 +74,9 @@ function PageFrame({ theme, couple, title, intro, backHref, children }: { theme:
           {formatCoupleNames(couple)}
         </p>
       </div>
-      <MediaSection theme={theme} id="wall" heading={title} intro={intro}>
+      <MediaSection theme={theme} id="wall" heading={title}>
         {children}
-        <div className="mt-14 flex justify-center">
-          <Back href={backHref} theme={theme} />
-        </div>
-        <div className="mx-auto mt-10 w-fit opacity-70" aria-hidden>
+        <div className="mx-auto mt-14 w-fit opacity-70" aria-hidden>
           <sk.Divider color={theme.accent_color} width={160} />
         </div>
       </MediaSection>
@@ -82,13 +84,9 @@ function PageFrame({ theme, couple, title, intro, backHref, children }: { theme:
   );
 }
 
-function WishesBody({ theme, data, status }: Pick<PageProps, "theme" | "data" | "status">) {
-  const { t } = useLanguage();
+function WishList({ theme, data }: Pick<PageProps, "theme" | "data">) {
   const photos = new Map((data?.photos ?? []).map((p) => [p.photo_id, p]));
   const wishes = wishesWithWords(data);
-  if (status === "loading") return <Notice>{t("covenant.loadingWall")}…</Notice>;
-  if (status === "error") return <Notice>{t("covenant.loadFailed")}</Notice>;
-  if (wishes.length === 0) return <Notice>{t("covenant.wishes.empty")}</Notice>;
   return (
     <ul data-zoom-group className="m-0 mx-auto max-w-5xl list-none columns-1 gap-5 p-0 pt-2 sm:columns-2 lg:columns-3">
       {wishes.map((w, i) => (
@@ -122,11 +120,13 @@ function PhotoGrid({ theme, data }: Pick<PageProps, "theme" | "data">) {
   );
 }
 
-function PhotosBody({ theme, data, status, onSubmit }: Pick<PageProps, "theme" | "data" | "status" | "onSubmit">) {
+/** Upload form (when the page can submit), then whatever guests shared: photos and wishes together, each only if there are any. */
+function WallBody({ theme, data, status, onSubmit }: Pick<PageProps, "theme" | "data" | "status" | "onSubmit">) {
   const { t } = useLanguage();
   const { name } = useGuest();
   const form = useGuestbookForm(name, onSubmit ?? (async () => ({ status: "pending" as const })));
-  const photos = wallPhotos(data);
+  const hasPhotos = wallPhotos(data).length > 0;
+  const hasWishes = wishesWithWords(data).length > 0;
   return (
     <>
       {onSubmit && (
@@ -140,72 +140,37 @@ function PhotosBody({ theme, data, status, onSubmit }: Pick<PageProps, "theme" |
         <Notice>{t("covenant.loadingWall")}…</Notice>
       ) : status === "error" ? (
         <Notice>{t("covenant.loadFailed")}</Notice>
-      ) : photos.length === 0 ? (
-        <Notice>{t("covenant.photos.empty")}</Notice>
+      ) : !hasPhotos && !hasWishes ? (
+        <Notice>{t("covenant.wall.empty")}</Notice>
       ) : (
-        <PhotoGrid theme={theme} data={data} />
+        <div className="flex flex-col gap-12">
+          {hasPhotos && <PhotoGrid theme={theme} data={data} />}
+          {hasWishes && <WishList theme={theme} data={data} />}
+        </div>
       )}
     </>
   );
 }
 
-/** Wishes | Photos switch with the counts, styled as a gold pill group. */
-function Tabs({ theme, tab, onTab, data }: { theme: Theme; tab: WallTab; onTab: (t: WallTab) => void; data?: GuestbookData }) {
-  const { t } = useLanguage();
-  const tone = mediaTones(theme);
-  const counts = wallCounts(data);
-  const items: { key: WallTab; label: string; n: number }[] = [
-    { key: "wishes", label: t("covenant.wall.tabWishes"), n: counts.wishes },
-    { key: "photos", label: t("covenant.wall.tabPhotos"), n: counts.photos },
-  ];
-  return (
-    <div role="tablist" aria-label={t("covenant.wall.title")} className="mx-auto mb-10 flex w-fit gap-1 rounded-full p-1" style={{ backgroundColor: "#ffffff", border: `1px solid ${withAlpha(theme.accent_color, 0.4)}` }}>
-      {items.map(({ key, label, n }) => {
-        const on = tab === key;
-        return (
-          <button
-            key={key}
-            role="tab"
-            type="button"
-            id={`cv-tab-${key}`}
-            aria-selected={on}
-            aria-controls="cv-wall-panel"
-            onClick={() => onTab(key)}
-            className="cv-link min-h-11 border-0 px-5 text-base"
-            style={on ? { background: `linear-gradient(135deg, ${tone.accent}, ${theme.accent_color})`, color: "#fff", cursor: "pointer" } : { background: "transparent", color: tone.accent, cursor: "pointer" }}
-          >
-            {label}
-            <span className="ml-1.5 text-sm opacity-80">{n}</span>
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
 /**
- * The guest sub-page of a Covenant site: one page for everything guests shared, with a Wishes tab (cards) and a Photos
- * tab (woven columns, plus the upload form when the page can submit). `/wishes` and `/photos` open it on each tab.
- * Display and submit rules are the couple's own, exactly as on the invitation page.
+ * The guest sub-page of a Covenant site: the couple's header with a back button, one title, then the guest photos and
+ * wishes together (a part with nothing to show is left out), plus the upload form when the page can submit.
+ * `/wishes` and `/photos` both open it. Display and submit rules are the couple's own, as on the invitation page.
  */
-export function CovenantWallPage(props: PageProps & { initialTab?: WallTab | string }) {
+export function CovenantWallPage(props: PageProps) {
   const { t } = useLanguage();
-  const [tab, setTab] = useState<WallTab>(tabFor(props.initialTab));
   return (
     <SkinProvider skin="covenant">
       <GuestProvider name={props.guestName}>
         <PhotoZoom theme={props.theme}>
-        <PageFrame theme={props.theme} couple={props.couple} title={t("covenant.wall.title")} intro={t("covenant.wall.intro")} backHref={props.backHref}>
-          <Tabs theme={props.theme} tab={tab} onTab={setTab} data={props.data} />
-          <div role="tabpanel" id="cv-wall-panel" aria-labelledby={`cv-tab-${tab}`}>
-            {tab === "wishes" ? <WishesBody theme={props.theme} data={props.data} status={props.status} /> : <PhotosBody theme={props.theme} data={props.data} status={props.status} onSubmit={props.onSubmit} />}
-          </div>
-        </PageFrame>
+          <PageFrame theme={props.theme} couple={props.couple} title={t("covenant.wall.title")} backHref={props.backHref}>
+            <WallBody theme={props.theme} data={props.data} status={props.status} onSubmit={props.onSubmit} />
+          </PageFrame>
         </PhotoZoom>
       </GuestProvider>
     </SkinProvider>
   );
 }
 
-export const CovenantWishesPage = (props: PageProps) => <CovenantWallPage {...props} initialTab="wishes" />;
-export const CovenantPhotosPage = (props: PageProps) => <CovenantWallPage {...props} initialTab="photos" />;
+export const CovenantWishesPage = CovenantWallPage;
+export const CovenantPhotosPage = CovenantWallPage;

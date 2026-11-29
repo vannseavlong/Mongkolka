@@ -214,8 +214,11 @@ export interface DetailsContent {
   dressCode?: string;
   /** https map link for the "view location" button (couple_profile.map_url). */
   mapUrl?: string;
-  /** https venue photo (couple_profile.venue_image_url). */
+  /** https venue photo (couple_profile.venue_image_url); used for any event without its own photo. */
   venueImageUrl?: string;
+  /** Optional per-event https photos; each falls back to venueImageUrl. */
+  ceremonyImageUrl?: string;
+  receptionImageUrl?: string;
 }
 
 export interface RsvpContent {

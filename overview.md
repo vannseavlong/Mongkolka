@@ -13,7 +13,7 @@ the detailed design each area was built against.
 wired end-to-end — auth, the full couple-planning + website-builder flow, vendor
 listings, admin approvals/catalogs, and the public guest-facing site with RSVP, plus
 `apps/web`'s public vendor marketplace and template preview. See [TODO.md](./TODO.md)
-for the precise list of what's still open (custom-domain routing, a dedicated
+for the precise list of what's still open (custom-domain link previews and self-service, a dedicated
 registration chooser, messaging, payments, invitation cards — none of these are
 started).
 
@@ -32,8 +32,8 @@ started).
 Each portal is its own Next.js app talking to `apps/api` (Express) over HTTP; there's
 no shared session between them beyond the identical JWT-in-localStorage pattern.
 Public wedding sites are **path-based** (`mongkolka.web.app/{slug}`), not
-subdomain routed; a custom domain resolves by host (`/public/api/site-by-domain`) but the
-Firebase mapping and the portal field to set `couples.custom_domain` are not built yet (see [TODO.md](./TODO.md) Phase 6).
+subdomain routed; a custom domain resolves by host (`/public/api/site-by-domain`) and an
+admin sets `couples.custom_domain` on the Couples page. Firebase Hosting and DNS setup are manual (see [TODO.md](./TODO.md) Phase 6).
 
 Admin manages couples & vendors (approve/reject/suspend) and the template/component
 catalog. Couple plans their wedding (checklist, budget, milestones), manages guests,
@@ -225,7 +225,7 @@ match, not a verified identity).
   template gallery + live preview, About/Contact, and the public per-couple
   site renderer with guest personalization (`?to=`, `?lang=`) and RSVP.
 
-Not built: custom-domain routing, a dedicated registration chooser,
+Not built: custom-domain self-service, a dedicated registration chooser,
 couple↔vendor messaging, payments, invitation-card customizer — see
 [TODO.md](./TODO.md) Phases 6–7 for the full list of what's still open.
 

@@ -3,7 +3,9 @@ import { hashPassword } from "longcelot-sheet-db";
 import { generatePlaceholderSlug } from "../../utils/slug.js";
 import { UsersModel } from "../users/users.model.js";
 import { CredentialsModel } from "../auth/credentials.model.js";
+import { env } from "../../config/env.js";
 import { CouplesModel } from "./couples.model.js";
+import { createCoupleDomain } from "./couple-domain.core.js";
 import { PublicSiteCache } from "../public-site/public-site.cache.js";
 
 export interface RegisterCoupleInput {
@@ -17,7 +19,11 @@ export interface RegisterCoupleInput {
 
 export type RegisterCoupleResult = { ok: true; userId: string } | { ok: false; error: "email_taken" };
 
+const setDomain = createCoupleDomain(CouplesModel, (line) => console.log(line), env.ROOT_DOMAIN);
+
 export const CouplesService = {
+  setDomain,
+
   listCouples(status?: string) {
     return CouplesModel.findMany(status ? { status } : undefined);
   },

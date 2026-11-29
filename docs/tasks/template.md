@@ -235,7 +235,7 @@ Lives at `/website`, restructured for the two-axis model rather than adapted fro
 
 - Route: `app/[slug]/page.tsx` — **path-based**, not a custom-domain/subdomain
   rewrite target. No domain-routing middleware exists (see
-  [docs/tasks/landing.md](landing.md)); `couples.custom_domain` is schema-only.
+  [docs/tasks/landing.md](landing.md)); custom domains are resolved by hostname in the client.
 - Server-side (an `async` Server Component, reading `params`/`searchParams` per
   Next's async-props convention): calls `GET /public/api/site/:slug` on `apps/api`
   (unauthenticated). That endpoint does the admin-sheet `couples` lookup by slug
@@ -361,8 +361,8 @@ component swap, and a section enable/disable reflected on the public site.
 - The builder shows the site URL as `mongkolka.web.app/{slug}` (path-based; `proxy.ts` and
   wildcard subdomains are gone). apps/web is a static export; Firebase rewrites `/{slug}` to a
   client-rendered shell. A host that is not a main host is looked up through
-  `GET /public/api/site-by-domain/:host` (`couples.custom_domain`); the Firebase domain mapping
-  and the portal field to set it are still to do (Web-custom-domain-routing).
+  `GET /public/api/site-by-domain/:host` (`couples.custom_domain`); an admin sets the field on the
+  Couples page, and the Firebase domain mapping is manual.
 - The opening gate's preview box in the builder is short, so the seal's caption sits at
   the very bottom edge.
 - RSVP saves take 5–8s (Sheets schema checks + quota); see Phase 8.

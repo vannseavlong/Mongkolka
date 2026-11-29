@@ -72,6 +72,9 @@ it's picked up.
 
 ## Domain routing (not built)
 
+Update: custom domains now work without middleware (client-side host lookup, set by an admin
+on the Couples page). The note below is the original reasoning; subdomain routing is still not built.
+
 The public wedding site is served at `apps/web`'s `/[slug]` today — a path, not a
 hostname. If subdomain/custom-domain routing (`{slug}.mongkolka.com`, or a couple's
 own verified domain via `couples.custom_domain`) becomes a real requirement, it needs

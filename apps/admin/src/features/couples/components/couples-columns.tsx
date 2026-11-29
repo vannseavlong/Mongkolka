@@ -31,6 +31,11 @@ export const couplesColumns: ColumnDef<Couple>[] = [
     cell: ({ row }) => <span className="font-mono text-sm">{row.getValue("slug")}</span>,
   },
   {
+    accessorKey: "custom_domain",
+    header: ({ column }) => <DataTableColumnHeader column={column} title="Domain" />,
+    cell: ({ row }) => <LongText className="max-w-48">{row.original.custom_domain ?? "—"}</LongText>,
+  },
+  {
     accessorKey: "wedding_date",
     header: ({ column }) => <DataTableColumnHeader column={column} title="Wedding date" />,
     cell: ({ row }) => {

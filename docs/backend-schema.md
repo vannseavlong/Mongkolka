@@ -79,7 +79,7 @@ because `slug` uniqueness has to be checked against every couple, not just one.
 | `partner2_name` | string, nullable | |
 | `partner2_email` | string, nullable | Filled in once partner 2 joins — see [docs/tasks/couple.md](tasks/couple.md#invite-partner-flow). |
 | `slug` | string, unique, required | The public site's path: `apps/web`'s `/{slug}` (path-based, not subdomain — see below). |
-| `custom_domain` | string, nullable, unique | Reserved for a couple's own domain. Column exists but nothing resolves it yet — no domain-routing middleware is built (see [TODO.md](../TODO.md) Phase 6). |
+| `custom_domain` | string, nullable, unique | A couple's own domain (lowercase hostname, no `www.`). Set by an admin (`PUT /admin/api/couples/:coupleId/domain`); the public site resolves it via `GET /public/api/site-by-domain/:host`. Firebase Hosting and DNS setup are manual. |
 | `wedding_date` | date, nullable | |
 | `status` | enum(pending, active, suspended, rejected) | Tenant-level status — an admin can suspend the whole wedding account, or reject it before it's ever approved. Independent of an individual `users.status` (one partner's login could be deactivated without suspending the other partner or the site). |
 | `website_status` | enum(draft, published) | Whether the public site is live. Separate axis from `status` — a couple can be `active` with a `draft` site. |

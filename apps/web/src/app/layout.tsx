@@ -1,7 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Noto_Serif_Khmer, Jost, Great_Vibes, Moul, Battambang, Cinzel, Fredoka, Moulpali, Koulen, Siemreap, Kantumruy_Pro, Playfair_Display, Dancing_Script, Parisienne } from "next/font/google";
+import { AppTheme } from "@mongkolka/ui/theme/app-theme";
 import "./globals.css";
-import { fetchJson } from "@/lib/api";
+import { API_URL } from "@/lib/api";
 
 // Display/label fonts for the "Ink & Gold" template pack (packages/templates/src/
 // sections/ink/shared.tsx reads these CSS variables, falling back to Georgia/Arial).
@@ -62,73 +63,17 @@ export const viewport: Viewport = {
   themeColor: "#3B82F6",
 };
 
-type ActiveThemeTokens = {
-  background: string;
-  foreground: string;
-  card: string;
-  cardForeground: string;
-  popover: string;
-  popoverForeground: string;
-  primary: string;
-  primaryForeground: string;
-  secondary: string;
-  secondaryForeground: string;
-  muted: string;
-  mutedForeground: string;
-  accent: string;
-  accentForeground: string;
-  border: string;
-  input: string;
-  inputBackground: string;
-  ring: string;
-  sidebar: string;
-  sidebarForeground: string;
-  sidebarPrimary: string;
-  sidebarPrimaryForeground: string;
-  sidebarAccent: string;
-  sidebarAccentForeground: string;
-  sidebarBorder: string;
-  sidebarRing: string;
-};
-
-type ActiveThemeResponse = {
-  theme_id: string;
-  name: string;
-  tokens: ActiveThemeTokens;
-};
-
-function buildThemeStyle(tokens: ActiveThemeTokens): string {
-  const declarations = Object.entries(tokens)
-    .map(([key, value]) => `--${key.replace(/([A-Z])/g, "-$1").toLowerCase()}: ${value};`)
-    .join(" ");
-  return `:root { ${declarations} }`;
-}
-
-async function getActiveThemeStyle(): Promise<string | null> {
-  try {
-    const data = await fetchJson<ActiveThemeResponse>("/public/api/active-theme?app=web", {
-      next: { revalidate: 60 },
-    });
-    if (!data) return null;
-    return buildThemeStyle(data.tokens);
-  } catch {
-    return null;
-  }
-}
-
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const themeStyle = await getActiveThemeStyle();
-
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body
         className={`${display.variable} ${khmer.variable} ${label.variable} ${script.variable} ${moul.variable} ${battambang.variable} ${cinzel.variable} ${rounded.variable} ${moulpali.variable} ${koulen.variable} ${siemreap.variable} ${kantumruy.variable} ${playfair.variable} ${dancing.variable} ${parisienne.variable}`}
       >
-        {themeStyle && <style>{themeStyle}</style>}
+        <AppTheme apiUrl={API_URL} scope="web" />
         {children}
       </body>
     </html>

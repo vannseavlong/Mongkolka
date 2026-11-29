@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Great_Vibes, Moul, Battambang, Cinzel, Fredoka, Noto_Serif_Khmer, Cormorant_Garamond, Moulpali, Koulen, Siemreap, Kantumruy_Pro, Playfair_Display, Dancing_Script, Parisienne } from "next/font/google";
 import { Toaster } from "@mongkolka/ui/sonner";
+import { AppTheme } from "@mongkolka/ui/theme/app-theme";
 import "./globals.css";
 
 // Only --font-script is set up here (the other pack fonts fall back) so the builder preview matches the public site.
@@ -31,72 +32,15 @@ export const metadata: Metadata = {
   description: "Mongkolka couple portal",
 };
 
-type ActiveThemeTokens = {
-  background: string;
-  foreground: string;
-  card: string;
-  cardForeground: string;
-  popover: string;
-  popoverForeground: string;
-  primary: string;
-  primaryForeground: string;
-  secondary: string;
-  secondaryForeground: string;
-  muted: string;
-  mutedForeground: string;
-  accent: string;
-  accentForeground: string;
-  border: string;
-  input: string;
-  inputBackground: string;
-  ring: string;
-  sidebar: string;
-  sidebarForeground: string;
-  sidebarPrimary: string;
-  sidebarPrimaryForeground: string;
-  sidebarAccent: string;
-  sidebarAccentForeground: string;
-  sidebarBorder: string;
-  sidebarRing: string;
-};
-
-type ActiveThemeResponse = {
-  theme_id: string;
-  name: string;
-  tokens: ActiveThemeTokens;
-};
-
-function buildThemeStyle(tokens: ActiveThemeTokens): string {
-  const declarations = Object.entries(tokens)
-    .map(([key, value]) => `--${key.replace(/([A-Z])/g, "-$1").toLowerCase()}: ${value};`)
-    .join(" ");
-  return `:root { ${declarations} }`;
-}
-
-async function getActiveThemeStyle(): Promise<string | null> {
-  try {
-    const res = await fetch(`${API_URL}/public/api/active-theme?app=couple`, {
-      next: { revalidate: 60 },
-    });
-    if (!res.ok) return null;
-    const data = (await res.json()) as ActiveThemeResponse;
-    return buildThemeStyle(data.tokens);
-  } catch {
-    return null;
-  }
-}
-
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const themeStyle = await getActiveThemeStyle();
-
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body className={`${script.variable} ${khmer.variable} ${moul.variable} ${battambang.variable} ${cinzel.variable} ${rounded.variable} ${moulpali.variable} ${koulen.variable} ${siemreap.variable} ${kantumruy.variable} ${playfair.variable} ${dancing.variable} ${parisienne.variable} ${cormorant.variable}`}>
-        {themeStyle && <style>{themeStyle}</style>}
+        <AppTheme apiUrl={API_URL} scope="couple" />
         {children}
         <Toaster />
       </body>

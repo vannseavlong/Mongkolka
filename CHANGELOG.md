@@ -2,6 +2,13 @@
 
 Merges to `main` across all projects, newest first. Tags: `[Web]`/`[API]`/`[Admin]`. Format and rules: `Tasks/README.md`.
 
+## 2026-11-29 · [Web] feat(ui): apply the admin theme at runtime
+- Owner: SNLRLONG
+- Task: Tasks/5-done/Web-live-theme.md
+- Branch/PR: feat/live-theme, merged to main (no PR)
+- What changed: the landing site and couple portal now follow the theme activated in admin on the next page load, without a rebuild. The last theme is remembered in the browser and applied before the page paints
+- Needs: web and couple deploy
+
 ## 2026-11-29 · [Web] fix(templates): cross divider on the letters
 - Owner: SNLRLONG
 - Task: Tasks/5-done/Web-letters-divider.md

@@ -9,4 +9,5 @@ coupleGuestsRouter.use(requireAuth({ allowAssist: true }), requireRole("couple")
 coupleGuestsRouter.get("/guests", CoupleGuestsController.list);
 coupleGuestsRouter.post("/guests", CoupleGuestsController.create);
 coupleGuestsRouter.patch("/guests/:guestId", CoupleGuestsController.update);
+coupleGuestsRouter.post("/guests/:guestId/invite-link", CoupleGuestsController.inviteLink);
 coupleGuestsRouter.delete("/guests/:guestId", CoupleGuestsController.remove);

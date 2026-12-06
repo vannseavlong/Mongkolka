@@ -31,6 +31,15 @@ export const CoupleGuestsController = {
     res.json({ guest });
   },
 
+  async inviteLink(req: CoupleRequest, res: Response) {
+    const code = await CoupleGuestsService.ensureInviteCode(req.coupleActorSheetId as string, req.params.guestId as string);
+    if (!code) {
+      res.status(404).json({ error: "Guest not found" });
+      return;
+    }
+    res.json({ code });
+  },
+
   async remove(req: CoupleRequest, res: Response) {
     await CoupleGuestsService.delete(req.coupleActorSheetId as string, req.params.guestId as string);
     res.status(204).end();

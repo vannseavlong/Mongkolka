@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { generateInviteCode } from "../../utils/invite-code.js";
 import { CoupleGuestsModel } from "./couple-guests.model.js";
 
 export interface CreateGuestInput {
@@ -58,6 +59,18 @@ export const CoupleGuestsService = {
     }
     await CoupleGuestsModel.update(actorSheetId, guestId, data);
     return CoupleGuestsModel.findById(actorSheetId, guestId);
+  },
+
+  /** The guest's invitation code; made and stored on first use, the same one afterwards. null = no such guest. */
+  async ensureInviteCode(actorSheetId: string, guestId: string): Promise<string | null> {
+    const guest = await CoupleGuestsModel.findById(actorSheetId, guestId);
+    if (!guest) return null;
+    if (typeof guest.invite_code === "string" && guest.invite_code) return guest.invite_code;
+    let code = generateInviteCode();
+    // 49 bits make a clash practically impossible; the check keeps one from ever identifying two guests.
+    while (await CoupleGuestsModel.findByInviteCode(actorSheetId, code)) code = generateInviteCode();
+    await CoupleGuestsModel.update(actorSheetId, guestId, { invite_code: code });
+    return code;
   },
 
   delete(actorSheetId: string, guestId: string) {

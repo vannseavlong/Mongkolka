@@ -10,9 +10,11 @@ const shell =
   "</head><body></body></html>";
 
 test("replaces text and image tags, escaped, and keeps the rest", () => {
-  const html = withSharePreview(shell, { title: 'A "$&" <b>', description: "x", url: "https://s/a-b", image: { url: "https://s/share/p.jpg", mime: "image/jpeg" } });
+  const html = withSharePreview(shell, { title: 'A "$&" <b>', description: "x", url: "https://s/a-b", image: { url: "https://s/share/p.jpg", mime: "image/jpeg", width: 1200, height: 630 } });
   assert.ok(!html.includes("default.png"));
-  assert.ok(!html.includes("og:image:width"));
+  assert.equal(html.match(/og:image:width/g).length, 1);
+  assert.ok(html.includes('<meta property="og:image:width" content="1200"/>'));
+  assert.ok(html.includes('<meta property="og:image:height" content="630"/>'));
   assert.equal(html.match(/<title>/g).length, 1);
   assert.ok(html.includes("<title>A &quot;$&amp;&quot; &lt;b&gt;</title>"));
   assert.ok(html.includes('<meta name="twitter:image" content="https://s/share/p.jpg"/>'));

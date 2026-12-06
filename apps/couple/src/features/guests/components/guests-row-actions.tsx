@@ -10,6 +10,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@mongkolka/ui/dropdown-menu";
+import { api } from "@/lib/api";
 import { useApiQuery } from "@/lib/use-api-query";
 import { buildInviteLink } from "@/lib/site-url";
 import type { WebsiteSettings } from "@/features/website/data/schema";
@@ -28,11 +29,9 @@ export function GuestsRowActions({ row }: { row: Row<Guest> }) {
       return;
     }
 
-    const names = guest.plus_one && guest.plus_one_name ? [guest.name, guest.plus_one_name] : [guest.name];
-    const link = buildInviteLink(slug, names);
-
     try {
-      await navigator.clipboard.writeText(link);
+      const { code } = await api.post<{ code: string }>(`/couple/api/guests/${encodeURIComponent(guest.guest_id)}/invite-link`);
+      await navigator.clipboard.writeText(buildInviteLink(slug, code));
       toast.success("Invitation link copied to clipboard");
     } catch {
       toast.error("Couldn't copy the link — try again");

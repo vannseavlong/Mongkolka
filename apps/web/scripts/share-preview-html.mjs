@@ -77,6 +77,7 @@ export function withSharePreview(shell, { title, description, url, image }) {
     tags.push(
       meta("property", "og:image", image.url),
       meta("property", "og:image:type", image.mime),
+      ...(image.width && image.height ? [meta("property", "og:image:width", image.width), meta("property", "og:image:height", image.height)] : []),
       meta("property", "og:image:alt", title),
       meta("name", "twitter:image", image.url),
       meta("name", "twitter:image:alt", title),

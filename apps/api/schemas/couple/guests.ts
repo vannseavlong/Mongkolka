@@ -18,6 +18,9 @@ export default defineTable({
     confirmed_date: date(),
     group: string().enum(['family', 'friends', 'colleagues', 'neighbors', 'other']),
     notes: string(),
+    // Random code that stands for this guest in the invitation link (`?g=`), so the link stays short
+    // whatever the name. Created the first time the couple copies the link.
+    invite_code: string(),
     // From the couple's own guest tracker: who they are to the couple, how they are reached and invited,
     // and how many people the invitation covers.
     relationship: string(),

@@ -3,6 +3,7 @@
 //
 // Which couples: SHARE_PREVIEW_SLUGS="a-b,c-d", else apps/web/share-previews.txt (one slug per line, not in git).
 import { createHash } from "node:crypto";
+import sharp from "sharp";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -10,8 +11,11 @@ import { GENERATED_MARK, imageType, isShareableSlug, parseSlugList, sharePhotoUr
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const out = join(root, "out");
-// X rejects card images over 5 MB.
-const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+// The card size Facebook, Messenger, X and Telegram all show well (1.91:1).
+const SHARE_WIDTH = 1200;
+const SHARE_HEIGHT = 630;
+// Source photos above this are refused: they are only read here, never published.
+const MAX_IMAGE_BYTES = 25 * 1024 * 1024;
 // The free API host sleeps; the first request can take about a minute.
 const TIMEOUT_MS = 90_000;
 
@@ -35,14 +39,15 @@ async function copyImage(slug, photo, apiUrl, siteUrl) {
   const res = await get(source);
   if (!res.ok) throw new Error(`photo returned ${res.status}: ${source.href}`);
   const bytes = new Uint8Array(await res.arrayBuffer());
-  const type = imageType(bytes);
-  if (!type) throw new Error(`photo is not a JPEG, PNG, WebP or GIF: ${source.href}`);
-  if (bytes.length > MAX_IMAGE_BYTES) throw new Error(`photo is over 5 MB (${(bytes.length / 1048576).toFixed(1)} MB): ${source.href}`);
+  if (bytes.length > MAX_IMAGE_BYTES) throw new Error(`photo is over 25 MB: ${source.href}`);
+  if (!imageType(bytes)) throw new Error(`photo is not a JPEG, PNG, WebP or GIF: ${source.href}`);
+  // Messenger and Facebook ignore WebP and want a known size: always publish a 1200x630 JPEG.
+  const jpeg = await sharp(bytes).rotate().resize(SHARE_WIDTH, SHARE_HEIGHT, { fit: "cover", position: "attention" }).flatten({ background: "#ffffff" }).jpeg({ quality: 82, mozjpeg: true }).toBuffer();
   // The content hash gives a new photo a new address, so platforms do not keep showing the cached one.
-  const name = `${slug}-${createHash("sha256").update(bytes).digest("hex").slice(0, 8)}.${type.ext}`;
+  const name = `${slug}-${createHash("sha256").update(bytes).digest("hex").slice(0, 8)}.jpg`;
   mkdirSync(join(out, "share"), { recursive: true });
-  writeFileSync(join(out, "share", name), bytes);
-  return { url: `${siteUrl}/share/${name}`, mime: type.mime };
+  writeFileSync(join(out, "share", name), jpeg);
+  return { url: `${siteUrl}/share/${name}`, mime: "image/jpeg", width: SHARE_WIDTH, height: SHARE_HEIGHT };
 }
 
 async function writePreview(slug, shell, apiUrl, siteUrl) {

@@ -1,4 +1,5 @@
 import type { Request, Response } from "express";
+import { isInviteCode } from "../../utils/invite-code.js";
 import { RateLimiter } from "../../utils/rate-limit.js";
 import { PublicSiteService } from "./public-site.service.js";
 
@@ -9,6 +10,9 @@ const rsvpLimiter = new RateLimiter(60 * 60 * 1000);
 // Domain lookups: a browser asks once per page load on a custom domain.
 const DOMAIN_LOOKUPS_PER_IP_PER_MINUTE = 60;
 const domainLimiter = new RateLimiter(60 * 1000);
+// Invitation-code lookups: one per opened invitation, so a family on one network is far below this.
+const GUEST_LOOKUPS_PER_IP_PER_MINUTE = 60;
+const guestLimiter = new RateLimiter(60 * 1000);
 // Lower-case DNS hostname: dot-separated labels of 1-63 chars, no leading/trailing hyphen.
 const HOSTNAME_PATTERN = /^(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/;
 
@@ -39,6 +43,21 @@ export const PublicSiteController = {
       return;
     }
     res.json({ slug });
+  },
+
+  async guestByCode(req: Request, res: Response) {
+    if (!guestLimiter.hit(req.ip ?? "unknown", GUEST_LOOKUPS_PER_IP_PER_MINUTE)) {
+      res.status(429).json({ error: "rate_limited" });
+      return;
+    }
+    const code = req.params.code;
+    // Shape only: never look up arbitrary strings.
+    const names = isInviteCode(code) ? await PublicSiteService.guestNamesByCode(req.params.slug as string, code) : null;
+    if (!names) {
+      res.status(404).json({ error: "Guest not found" });
+      return;
+    }
+    res.json({ name: names });
   },
 
   async submitRsvp(req: Request, res: Response) {

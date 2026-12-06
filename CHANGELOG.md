@@ -2,6 +2,13 @@
 
 Merges to `main` across all projects, newest first. Tags: `[Web]`/`[API]`/`[Admin]`. Format and rules: `Tasks/README.md`.
 
+## 2026-12-06 · [API][Web] feat(share): short guest invitation links, JPEG share previews
+- Owner: SNLRLONG
+- Task: none (direct request)
+- Branch/PR: main (no PR)
+- What changed: guest links use `?g=<code>` (new guests.invite_code, `POST /couple/api/guests/:id/invite-link`, public `GET /public/api/site/:slug/guest/:code`) instead of a long percent-encoded Khmer `?name=`; old `?name=` links still work. Share previews are built as 1200x630 JPEGs with og:image width/height so Messenger shows them (sharp added to apps/web); `deploy:web` builds with `--force` so a changed couple photo is not skipped by the turbo cache
+- Needs: `lsdb sync --table guests` then `sync-active-couples.ts guests --apply`; API (Render) deployed before couple and web; Messenger not checked after deploy
+
 ## 2026-11-30 · [API][Web] feat(guests): relationship, contact, invitation and expected-guest columns
 - Owner: SNLRLONG
 - Task: none (direct request)

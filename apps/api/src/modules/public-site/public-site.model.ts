@@ -27,6 +27,10 @@ export const PublicSiteModel = {
     return coupleContext(actorSheetId).table("guests").findOne({ where: { name } });
   },
 
+  findGuestByInviteCode(actorSheetId: string, code: string) {
+    return coupleContext(actorSheetId).table("guests").findOne({ where: { invite_code: code } });
+  },
+
   createGuest(actorSheetId: string, data: Record<string, unknown>) {
     return coupleContext(actorSheetId).table("guests").create(data);
   },

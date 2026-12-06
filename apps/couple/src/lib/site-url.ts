@@ -20,19 +20,11 @@ export function templatePreviewUrl(slug: string): string {
   return `${PROTOCOL}://${ROOT_DOMAIN}/templates/preview/${slug}`;
 }
 
-// Query values read as "spaces, not %20" — encodeURIComponent still escapes
-// everything else (so a literal "&" in a name can't be mistaken for a param
-// separator), just not in the noisy form-urlencoded space encoding.
-function encodeQueryValue(value: string): string {
-  return encodeURIComponent(value).replace(/%20/g, "+");
-}
-
 /**
- * A guest's personalized invitation link, e.g.
- * "https://mongkolka.web.app/vutha-nita?name=Guest+1,Chea". Multiple names
- * (a guest plus their plus-one) are comma-joined into the one `name` param.
+ * A guest's personalized invitation link, e.g. "https://mongkolka.web.app/vutha-nita?g=k7f3q9xmpa".
+ * The code stands for the guest (and plus-one) on the server, so the link stays short and ASCII
+ * whatever the name: a Khmer name would otherwise grow about 9 characters per letter.
  */
-export function buildInviteLink(slug: string, names: string[]): string {
-  const value = names.filter(Boolean).map(encodeQueryValue).join(",");
-  return `${siteOrigin(slug)}?name=${value}`;
+export function buildInviteLink(slug: string, code: string): string {
+  return `${siteOrigin(slug)}?g=${encodeURIComponent(code)}`;
 }

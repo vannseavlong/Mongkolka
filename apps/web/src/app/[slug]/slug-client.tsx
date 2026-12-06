@@ -48,6 +48,9 @@ export function SlugClient() {
   const { slug, failed } = useSlug();
   useSiteTitle(slug);
   const state = useApi<PublicSiteResponse>(slug ? `/public/api/site/${encodeURIComponent(slug)}` : null);
+  // `?g=` is a short invitation code: the guest's name(s) come from the API. Old `?name=` links still work.
+  const code = query.get("g");
+  const guest = useApi<{ name: string }>(slug && code ? `/public/api/site/${encodeURIComponent(slug)}/guest/${encodeURIComponent(code)}` : null);
 
   if (failed || state.status === "not-found") {
     return <PageMessage withChrome={false} title="Page not found" body="This wedding website doesn't exist or isn't published." />;
@@ -55,10 +58,13 @@ export function SlugClient() {
   if (state.status === "error") {
     return <PageMessage withChrome={false} title="Couldn't load this site" body="Please try again in a moment." />;
   }
-  if (state.status === "loading") return <PageLoading withChrome={false} />;
+  // The opening greets the guest by name, so wait for the name instead of showing it a moment late.
+  if (state.status === "loading" || (code && guest.status === "loading")) return <PageLoading withChrome={false} />;
 
   // `name` (or the alias `to`) may hold several guests, comma-separated; capped at 80 characters.
-  const guestGreeting = guestGreetingFrom(Object.fromEntries(query.entries()));
+  // An unknown or failed code simply greets no one.
+  const greetingSource = code ? (guest.status === "ready" ? { name: guest.data.name } : {}) : Object.fromEntries(query.entries());
+  const guestGreeting = guestGreetingFrom(greetingSource);
   const lang = resolveInitialLanguage(query.get("lang"), state.data.profile?.default_language);
   return <SiteView site={state.data} guestGreeting={guestGreeting} initialLanguage={lang} brandUrl={brandUrl()} />;
 }

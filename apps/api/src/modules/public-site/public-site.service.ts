@@ -2,6 +2,7 @@ import { publicMediaUrls, toPublicUrl } from "../../utils/media-url.js";
 import { randomUUID } from "node:crypto";
 import { PublicSiteModel } from "./public-site.model.js";
 import { TtlCache } from "../../utils/ttl-cache.js";
+import { inviteNames } from "../../utils/invite-code.js";
 import { PublicSiteCache, type CachedSite } from "./public-site.cache.js";
 
 export interface RsvpSubmissionInput {
@@ -17,6 +18,12 @@ export interface RsvpSubmissionInput {
 const DOMAIN_HIT_TTL_MS = 60 * 1000;
 const DOMAIN_MISS_TTL_MS = 20 * 1000;
 const domainCache = new TtlCache<{ slug: string | null }>(DOMAIN_HIT_TTL_MS, 500);
+
+// Invitation-code lookups are public, so they are cached like domain lookups: a scanner cannot turn
+// into one Sheets read per try. A renamed guest shows the new name within a minute.
+const GUEST_HIT_TTL_MS = 60 * 1000;
+const GUEST_MISS_TTL_MS = 20 * 1000;
+const guestCache = new TtlCache<{ names: string | null }>(GUEST_HIT_TTL_MS, 1000);
 
 async function findPublishedCoupleBySlug(slug: string) {
   const couple = await PublicSiteModel.findCoupleBySlug(slug);
@@ -89,6 +96,21 @@ export const PublicSiteService = {
       (e) => (e.slug ? DOMAIN_HIT_TTL_MS : DOMAIN_MISS_TTL_MS),
     );
     return entry.slug;
+  },
+
+  /** The names an invitation code stands for ("guest,plus-one"), or null (unknown code, unpublished site). */
+  async guestNamesByCode(slug: string, code: string): Promise<string | null> {
+    const entry = await guestCache.getOrLoad(
+      `${slug}:${code}`,
+      async () => {
+        const site = await PublicSiteCache.getOrLoad(slug, () => loadSite(slug));
+        if (!site.site || !site.actorSheetId) return { names: null };
+        const guest = await PublicSiteModel.findGuestByInviteCode(site.actorSheetId, code);
+        return { names: guest ? inviteNames(guest) || null : null };
+      },
+      (e) => (e.names ? GUEST_HIT_TTL_MS : GUEST_MISS_TTL_MS),
+    );
+    return entry.names;
   },
 
   async getSite(slug: string) {

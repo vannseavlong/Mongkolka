@@ -1,0 +1,757 @@
+diff --git a/TODO.md b/TODO.md
+index 2f27bab..94924fd 100644
+--- a/TODO.md
++++ b/TODO.md
+@@ -130,9 +130,8 @@ See [docs/tasks/template.md](docs/tasks/template.md).
+       preview/publish) — `apps/couple`'s `features/website/`.
+ - [x] Public site renderer in `apps/web` at `app/[slug]/page.tsx`, backed by
+       `GET /public/api/site/:slug` — **path-based, not subdomain-based**: the
+-      domain-routing middleware mentioned below was *not* built, so
+-      `couples.custom_domain` is schema-only right now. Revisit if custom domains
+-      become a real requirement.
++      domain-routing middleware mentioned below was *not* built. Custom domains work
++      without it: the page looks up the couple by hostname.
+ - [x] Guest personalization via `?to=`/`?lang=` query params + the language
+       toggle (toggle still works after either param).
+ - [x] RSVP section writes to the couple's own `guests` table via
+@@ -147,8 +146,8 @@ See [docs/tasks/landing.md](docs/tasks/landing.md).
+       couple/vendor portals' own login (which already self-registers on first
+       Google sign-in — no separate chooser/form was built, see below), plus
+       teaser sections linking to the marketplace and template gallery.
+-- [ ] Domain routing middleware — not built; public sites are served at
+-      `apps/web`'s `/[slug]`, not couple-owned custom domains.
++- [ ] Custom domains — host lookup and the admin field are built; link previews on
++      the domain, couple self-service and Firebase/DNS automation are not.
+ - [x] Header/nav with real routes (Marketplace, Templates, About, Contact) —
+       no session-derived `userType`, since `apps/web` has no auth session at
+       all to derive one from.
+diff --git a/apps/admin/src/features/couples/components/couples-columns.tsx b/apps/admin/src/features/couples/components/couples-columns.tsx
+index 41ba628..d0a67cb 100644
+--- a/apps/admin/src/features/couples/components/couples-columns.tsx
++++ b/apps/admin/src/features/couples/components/couples-columns.tsx
+@@ -30,6 +30,11 @@ export const couplesColumns: ColumnDef<Couple>[] = [
+     header: ({ column }) => <DataTableColumnHeader column={column} title="Slug" />,
+     cell: ({ row }) => <span className="font-mono text-sm">{row.getValue("slug")}</span>,
+   },
++  {
++    accessorKey: "custom_domain",
++    header: ({ column }) => <DataTableColumnHeader column={column} title="Domain" />,
++    cell: ({ row }) => <LongText className="max-w-48">{row.original.custom_domain ?? "—"}</LongText>,
++  },
+   {
+     accessorKey: "wedding_date",
+     header: ({ column }) => <DataTableColumnHeader column={column} title="Wedding date" />,
+diff --git a/apps/admin/src/features/couples/components/couples-dialogs.tsx b/apps/admin/src/features/couples/components/couples-dialogs.tsx
+index e62227a..0e8fb53 100644
+--- a/apps/admin/src/features/couples/components/couples-dialogs.tsx
++++ b/apps/admin/src/features/couples/components/couples-dialogs.tsx
+@@ -1,21 +1,32 @@
+ "use client";
+ 
++import { CouplesDomainDialog } from "./couples-domain-dialog";
+ import { CouplesSuspendDialog } from "./couples-suspend-dialog";
+ import { useCouples } from "./couples-provider";
+ 
+ export function CouplesDialogs() {
+   const { open, setOpen, currentRow, setCurrentRow } = useCouples();
+ 
++  function close(state: boolean, dialog: "suspend" | "domain") {
++    setOpen(state ? dialog : null);
++    if (!state) setTimeout(() => setCurrentRow(null), 500);
++  }
++
+   return (
+     <>
+       {currentRow && (
+         <CouplesSuspendDialog
+           key={`couple-suspend-${currentRow.couple_id}`}
+           open={open === "suspend"}
+-          onOpenChange={(state) => {
+-            setOpen(state ? "suspend" : null);
+-            if (!state) setTimeout(() => setCurrentRow(null), 500);
+-          }}
++          onOpenChange={(state) => close(state, "suspend")}
++          currentRow={currentRow}
++        />
++      )}
++      {currentRow && open === "domain" && (
++        <CouplesDomainDialog
++          key={`couple-domain-${currentRow.couple_id}`}
++          open
++          onOpenChange={(state) => close(state, "domain")}
+           currentRow={currentRow}
+         />
+       )}
+diff --git a/apps/admin/src/features/couples/components/couples-provider.tsx b/apps/admin/src/features/couples/components/couples-provider.tsx
+index a7d316b..37f35bf 100644
+--- a/apps/admin/src/features/couples/components/couples-provider.tsx
++++ b/apps/admin/src/features/couples/components/couples-provider.tsx
+@@ -4,7 +4,7 @@ import React, { useState } from "react";
+ import { useDialogState } from "@mongkolka/ui/hooks/use-dialog-state";
+ import type { Couple } from "../data/schema";
+ 
+-type CouplesDialogType = "suspend";
++type CouplesDialogType = "suspend" | "domain";
+ 
+ type CouplesContextType = {
+   open: CouplesDialogType | null;
+diff --git a/apps/admin/src/features/couples/components/couples-row-actions.tsx b/apps/admin/src/features/couples/components/couples-row-actions.tsx
+index 0e5abf4..5f0b86b 100644
+--- a/apps/admin/src/features/couples/components/couples-row-actions.tsx
++++ b/apps/admin/src/features/couples/components/couples-row-actions.tsx
+@@ -1,6 +1,6 @@
+ "use client";
+ 
+-import { Ban, MoreVertical, RotateCcw } from "lucide-react";
++import { Ban, Globe, MoreVertical, RotateCcw } from "lucide-react";
+ import { type Row } from "@tanstack/react-table";
+ import { toast } from "sonner";
+ import { mutate } from "swr";
+@@ -37,7 +37,16 @@ export function CouplesRowActions({ row }: { row: Row<Couple> }) {
+           <span className="sr-only">Open menu</span>
+         </Button>
+       </DropdownMenuTrigger>
+-      <DropdownMenuContent align="end" className="w-40">
++      <DropdownMenuContent align="end" className="w-44">
++        <DropdownMenuItem
++          onClick={() => {
++            setCurrentRow(couple);
++            setOpen("domain");
++          }}
++        >
++          Custom domain
++          <Globe className="ms-auto size-4" />
++        </DropdownMenuItem>
+         {couple.status === "active" ? (
+           <DropdownMenuItem
+             variant="destructive"
+diff --git a/apps/admin/src/lib/api.ts b/apps/admin/src/lib/api.ts
+index 785dc56..c46cc9b 100644
+--- a/apps/admin/src/lib/api.ts
++++ b/apps/admin/src/lib/api.ts
+@@ -49,6 +49,8 @@ export const api = {
+   get: <T>(path: string) => request<T>(path),
+   post: <T>(path: string, data?: unknown) =>
+     request<T>(path, { method: "POST", body: data ? JSON.stringify(data) : undefined }),
++  put: <T>(path: string, data: unknown) =>
++    request<T>(path, { method: "PUT", body: JSON.stringify(data) }),
+   patch: <T>(path: string, data?: unknown) =>
+     request<T>(path, { method: "PATCH", body: data ? JSON.stringify(data) : undefined }),
+   delete: <T>(path: string) => request<T>(path, { method: "DELETE" }),
+diff --git a/apps/api/.env.example b/apps/api/.env.example
+index d9476ea..9e1629a 100644
+--- a/apps/api/.env.example
++++ b/apps/api/.env.example
+@@ -54,3 +54,6 @@ PHOTO_STORAGE=local
+ # ASSET_MAX_MB=8
+ # ASSET_MAX_DIMENSION=12000
+ # ASSET_MAX_PER_COUPLE=100
++
++# Platform domain that couples cannot claim as a custom domain (nor its subdomains).
++ROOT_DOMAIN=mongkolka.web.app
+diff --git a/apps/api/src/config/env.ts b/apps/api/src/config/env.ts
+index 298fc34..442f4a2 100644
+--- a/apps/api/src/config/env.ts
++++ b/apps/api/src/config/env.ts
+@@ -20,6 +20,9 @@ export const env = {
+   VENDOR_GOOGLE_REDIRECT_URI:
+     process.env.VENDOR_GOOGLE_REDIRECT_URI ?? "http://localhost:4000/vendor/auth/callback",
+ 
++  // The platform's own domain (e.g. "mongkolka.com"): couples cannot claim it or its subdomains.
++  ROOT_DOMAIN: process.env.ROOT_DOMAIN ?? "",
++
+   ADMIN_FRONTEND_URL: process.env.ADMIN_FRONTEND_URL ?? "http://localhost:3001",
+   COUPLE_FRONTEND_URL: process.env.COUPLE_FRONTEND_URL ?? "http://localhost:3002",
+   VENDOR_FRONTEND_URL: process.env.VENDOR_FRONTEND_URL ?? "http://localhost:3003",
+diff --git a/apps/api/src/modules/couples/couples.controller.ts b/apps/api/src/modules/couples/couples.controller.ts
+index a094e1c..1df66fb 100644
+--- a/apps/api/src/modules/couples/couples.controller.ts
++++ b/apps/api/src/modules/couples/couples.controller.ts
+@@ -1,7 +1,30 @@
+ import type { Request, Response } from "express";
++import type { AuthedRequest } from "../../middlewares/auth.middleware.js";
++import type { SetDomainError } from "./couple-domain.core.js";
+ import { CouplesService } from "./couples.service.js";
+ 
++const DOMAIN_ERRORS: Record<SetDomainError, { status: number; message: string }> = {
++  invalid_domain: { status: 400, message: "Enter a domain like name.com" },
++  reserved_domain: { status: 400, message: "That address belongs to the platform" },
++  domain_taken: { status: 409, message: "Another couple already uses this domain" },
++  not_found: { status: 404, message: "Couple not found" },
++};
++
+ export const CouplesController = {
++  async setDomain(req: AuthedRequest, res: Response) {
++    const result = await CouplesService.setDomain(
++      req.user?.user_id as string,
++      req.params.coupleId as string,
++      req.body?.domain,
++    );
++    if (!result.ok) {
++      const { status, message } = DOMAIN_ERRORS[result.error];
++      res.status(status).json({ error: message, code: result.error });
++      return;
++    }
++    res.json({ couple: result.couple });
++  },
++
+   async list(req: Request, res: Response) {
+     const status = typeof req.query.status === "string" ? req.query.status : undefined;
+     const couples = await CouplesService.listCouples(status);
+diff --git a/apps/api/src/modules/couples/couples.model.ts b/apps/api/src/modules/couples/couples.model.ts
+index f2959fd..80996b2 100644
+--- a/apps/api/src/modules/couples/couples.model.ts
++++ b/apps/api/src/modules/couples/couples.model.ts
+@@ -9,6 +9,17 @@ export const CouplesModel = {
+     return adminContext().table("couples").findOne({ where: { couple_id: coupleId } });
+   },
+ 
++  findByDomain(domain: string) {
++    return adminContext().table("couples").findOne({ where: { custom_domain: domain } });
++  },
++
++  /** `null` clears the cell; the sheet library skips empty values in its unique check. */
++  setDomain(coupleId: string, domain: string | null) {
++    return adminContext()
++      .table("couples")
++      .update({ where: { couple_id: coupleId }, data: { custom_domain: domain } });
++  },
++
+   create(data: Record<string, unknown>) {
+     return adminContext().table("couples").create(data);
+   },
+diff --git a/apps/api/src/modules/couples/couples.routes.ts b/apps/api/src/modules/couples/couples.routes.ts
+index 6b4f12b..2f0f0c9 100644
+--- a/apps/api/src/modules/couples/couples.routes.ts
++++ b/apps/api/src/modules/couples/couples.routes.ts
+@@ -1,8 +1,10 @@
+ import { Router } from "express";
++import { requireActiveAdmin } from "../../middlewares/admin-context.middleware.js";
+ import { CouplesController } from "./couples.controller.js";
+ 
+ export const couplesRouter = Router();
+ 
+ couplesRouter.get("/couples", CouplesController.list);
++couplesRouter.put("/couples/:coupleId/domain", requireActiveAdmin, CouplesController.setDomain);
+ couplesRouter.post("/couples/:coupleId/suspend", CouplesController.suspend);
+ couplesRouter.post("/couples/:coupleId/reactivate", CouplesController.reactivate);
+diff --git a/apps/api/src/modules/couples/couples.service.ts b/apps/api/src/modules/couples/couples.service.ts
+index 3f933f7..5ef4ad0 100644
+--- a/apps/api/src/modules/couples/couples.service.ts
++++ b/apps/api/src/modules/couples/couples.service.ts
+@@ -3,7 +3,9 @@ import { hashPassword } from "longcelot-sheet-db";
+ import { generatePlaceholderSlug } from "../../utils/slug.js";
+ import { UsersModel } from "../users/users.model.js";
+ import { CredentialsModel } from "../auth/credentials.model.js";
++import { env } from "../../config/env.js";
+ import { CouplesModel } from "./couples.model.js";
++import { createCoupleDomain } from "./couple-domain.core.js";
+ import { PublicSiteCache } from "../public-site/public-site.cache.js";
+ 
+ export interface RegisterCoupleInput {
+@@ -17,7 +19,11 @@ export interface RegisterCoupleInput {
+ 
+ export type RegisterCoupleResult = { ok: true; userId: string } | { ok: false; error: "email_taken" };
+ 
++const setDomain = createCoupleDomain(CouplesModel, (line) => console.log(line), env.ROOT_DOMAIN);
++
+ export const CouplesService = {
++  setDomain,
++
+   listCouples(status?: string) {
+     return CouplesModel.findMany(status ? { status } : undefined);
+   },
+diff --git a/docs/backend-schema.md b/docs/backend-schema.md
+index 41802e8..4ee5a16 100644
+--- a/docs/backend-schema.md
++++ b/docs/backend-schema.md
+@@ -79,7 +79,7 @@ because `slug` uniqueness has to be checked against every couple, not just one.
+ | `partner2_name` | string, nullable | |
+ | `partner2_email` | string, nullable | Filled in once partner 2 joins — see [docs/tasks/couple.md](tasks/couple.md#invite-partner-flow). |
+ | `slug` | string, unique, required | The public site's path: `apps/web`'s `/{slug}` (path-based, not subdomain — see below). |
+-| `custom_domain` | string, nullable, unique | Reserved for a couple's own domain. Column exists but nothing resolves it yet — no domain-routing middleware is built (see [TODO.md](../TODO.md) Phase 6). |
++| `custom_domain` | string, nullable, unique | A couple's own domain (lowercase hostname, no `www.`). Set by an admin (`PUT /admin/api/couples/:coupleId/domain`); the public site resolves it via `GET /public/api/site-by-domain/:host`. Firebase Hosting and DNS setup are manual. |
+ | `wedding_date` | date, nullable | |
+ | `status` | enum(pending, active, suspended, rejected) | Tenant-level status — an admin can suspend the whole wedding account, or reject it before it's ever approved. Independent of an individual `users.status` (one partner's login could be deactivated without suspending the other partner or the site). |
+ | `website_status` | enum(draft, published) | Whether the public site is live. Separate axis from `status` — a couple can be `active` with a `draft` site. |
+diff --git a/docs/tasks/landing.md b/docs/tasks/landing.md
+index d0b6ee8..fb187cf 100644
+--- a/docs/tasks/landing.md
++++ b/docs/tasks/landing.md
+@@ -72,6 +72,9 @@ it's picked up.
+ 
+ ## Domain routing (not built)
+ 
++Update: custom domains now work without middleware (client-side host lookup, set by an admin
++on the Couples page). The note below is the original reasoning; subdomain routing is still not built.
++
+ The public wedding site is served at `apps/web`'s `/[slug]` today — a path, not a
+ hostname. If subdomain/custom-domain routing (`{slug}.mongkolka.com`, or a couple's
+ own verified domain via `couples.custom_domain`) becomes a real requirement, it needs
+diff --git a/docs/tasks/template.md b/docs/tasks/template.md
+index f1b71fc..cf9c88a 100644
+--- a/docs/tasks/template.md
++++ b/docs/tasks/template.md
+@@ -235,7 +235,7 @@ Lives at `/website`, restructured for the two-axis model rather than adapted fro
+ 
+ - Route: `app/[slug]/page.tsx` — **path-based**, not a custom-domain/subdomain
+   rewrite target. No domain-routing middleware exists (see
+-  [docs/tasks/landing.md](landing.md)); `couples.custom_domain` is schema-only.
++  [docs/tasks/landing.md](landing.md)); custom domains are resolved by hostname in the client.
+ - Server-side (an `async` Server Component, reading `params`/`searchParams` per
+   Next's async-props convention): calls `GET /public/api/site/:slug` on `apps/api`
+   (unauthenticated). That endpoint does the admin-sheet `couples` lookup by slug
+@@ -361,8 +361,8 @@ component swap, and a section enable/disable reflected on the public site.
+ - The builder shows the site URL as `mongkolka.web.app/{slug}` (path-based; `proxy.ts` and
+   wildcard subdomains are gone). apps/web is a static export; Firebase rewrites `/{slug}` to a
+   client-rendered shell. A host that is not a main host is looked up through
+-  `GET /public/api/site-by-domain/:host` (`couples.custom_domain`); the Firebase domain mapping
+-  and the portal field to set it are still to do (Web-custom-domain-routing).
++  `GET /public/api/site-by-domain/:host` (`couples.custom_domain`); an admin sets the field on the
++  Couples page, and the Firebase domain mapping is manual.
+ - The opening gate's preview box in the builder is short, so the seal's caption sits at
+   the very bottom edge.
+ - RSVP saves take 5–8s (Sheets schema checks + quota); see Phase 8.
+diff --git a/overview.md b/overview.md
+index 3cfdb47..9980ca2 100644
+--- a/overview.md
++++ b/overview.md
+@@ -13,7 +13,7 @@ the detailed design each area was built against.
+ wired end-to-end — auth, the full couple-planning + website-builder flow, vendor
+ listings, admin approvals/catalogs, and the public guest-facing site with RSVP, plus
+ `apps/web`'s public vendor marketplace and template preview. See [TODO.md](./TODO.md)
+-for the precise list of what's still open (custom-domain routing, a dedicated
++for the precise list of what's still open (custom-domain link previews and self-service, a dedicated
+ registration chooser, messaging, payments, invitation cards — none of these are
+ started).
+ 
+@@ -32,8 +32,8 @@ started).
+ Each portal is its own Next.js app talking to `apps/api` (Express) over HTTP; there's
+ no shared session between them beyond the identical JWT-in-localStorage pattern.
+ Public wedding sites are **path-based** (`mongkolka.web.app/{slug}`), not
+-subdomain routed; a custom domain resolves by host (`/public/api/site-by-domain`) but the
+-Firebase mapping and the portal field to set `couples.custom_domain` are not built yet (see [TODO.md](./TODO.md) Phase 6).
++subdomain routed; a custom domain resolves by host (`/public/api/site-by-domain`) and an
++admin sets `couples.custom_domain` on the Couples page. Firebase Hosting and DNS setup are manual (see [TODO.md](./TODO.md) Phase 6).
+ 
+ Admin manages couples & vendors (approve/reject/suspend) and the template/component
+ catalog. Couple plans their wedding (checklist, budget, milestones), manages guests,
+@@ -225,7 +225,7 @@ match, not a verified identity).
+   template gallery + live preview, About/Contact, and the public per-couple
+   site renderer with guest personalization (`?to=`, `?lang=`) and RSVP.
+ 
+-Not built: custom-domain routing, a dedicated registration chooser,
++Not built: custom-domain self-service, a dedicated registration chooser,
+ couple↔vendor messaging, payments, invitation-card customizer — see
+ [TODO.md](./TODO.md) Phases 6–7 for the full list of what's still open.
+ 
+diff --git a/apps/admin/src/features/couples/components/couples-domain-dialog.tsx b/apps/admin/src/features/couples/components/couples-domain-dialog.tsx
+new file mode 100644
+index 0000000..b27eede
+--- /dev/null
++++ b/apps/admin/src/features/couples/components/couples-domain-dialog.tsx
+@@ -0,0 +1,107 @@
++"use client";
++
++import { Button } from "@mongkolka/ui/button";
++import {
++  Dialog,
++  DialogContent,
++  DialogDescription,
++  DialogFooter,
++  DialogHeader,
++  DialogTitle,
++} from "@mongkolka/ui/dialog";
++import { Input } from "@mongkolka/ui/input";
++import { Label } from "@mongkolka/ui/label";
++import type { Couple } from "../data/schema";
++import { isSiteLive } from "../lib/domain-rules";
++import { useCustomDomain } from "../lib/use-custom-domain";
++
++export function CouplesDomainDialog({
++  open,
++  onOpenChange,
++  currentRow,
++}: {
++  open: boolean;
++  onOpenChange: (open: boolean) => void;
++  currentRow: Couple;
++}) {
++  const domain = useCustomDomain(currentRow);
++
++  return (
++    <Dialog open={open} onOpenChange={onOpenChange}>
++      <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-md">
++        <DialogHeader>
++          <DialogTitle>Custom domain</DialogTitle>
++          <DialogDescription className="[overflow-wrap:anywhere]">
++            Show the site of {currentRow.partner1_name ?? currentRow.partner1_email} on their own domain.
++          </DialogDescription>
++        </DialogHeader>
++
++        {!isSiteLive(currentRow) && (
++          <p className="rounded-md border border-destructive/40 p-3 text-sm text-destructive">
++            This site is not active and published, so the domain will show &quot;Page not found&quot; for now.
++          </p>
++        )}
++
++        <form
++          className="flex flex-col gap-2"
++          onSubmit={(e) => {
++            e.preventDefault();
++            if (domain.canSave) domain.save();
++          }}
++        >
++          <Label htmlFor="custom-domain">Domain</Label>
++          <Input
++            id="custom-domain"
++            placeholder="name.com"
++            autoCapitalize="none"
++            autoCorrect="off"
++            spellCheck={false}
++            value={domain.input}
++            aria-invalid={!!domain.error}
++            onChange={(e) => domain.change(e.target.value)}
++          />
++          {domain.error && (
++            <p role="alert" className="text-sm text-destructive">
++              {domain.error}
++            </p>
++          )}
++          {domain.confirmingRemove && (
++            <p role="alert" className="text-sm text-destructive [overflow-wrap:anywhere]">
++              {domain.stored} will stop showing this site. Select Confirm remove to continue.
++            </p>
++          )}
++          <DialogFooter className="gap-2 pt-2">
++            {domain.stored && (
++              <Button type="button" variant="outline" disabled={domain.saving} onClick={domain.remove}>
++                {domain.confirmingRemove ? "Confirm remove" : "Remove"}
++              </Button>
++            )}
++            <Button type="submit" disabled={!domain.canSave}>
++              {domain.saving ? "Working…" : "Save"}
++            </Button>
++          </DialogFooter>
++        </form>
++
++        {domain.stored && (
++          <div className="flex min-w-0 flex-col gap-2 border-t pt-4 text-sm [overflow-wrap:anywhere]">
++            <p className="font-medium">Finish the setup</p>
++            <ol className="list-decimal space-y-1 ps-5 text-muted-foreground">
++              <li>Firebase console, Hosting, the web site: add custom domain {domain.stored}.</li>
++              <li>Add the DNS records Firebase shows at the domain registrar.</li>
++              <li>Optional: add www.{domain.stored} in Firebase as a redirect to {domain.stored}.</li>
++              <li>Wait for the certificate (up to 24 hours), then test. Changes here take about a minute.</li>
++            </ol>
++            <a
++              className="w-fit underline underline-offset-4"
++              href={`https://${domain.stored}`}
++              target="_blank"
++              rel="noreferrer"
++            >
++              Open https://{domain.stored}
++            </a>
++          </div>
++        )}
++      </DialogContent>
++    </Dialog>
++  );
++}
+diff --git a/apps/admin/src/features/couples/data/domain-api.ts b/apps/admin/src/features/couples/data/domain-api.ts
+new file mode 100644
+index 0000000..13613ff
+--- /dev/null
++++ b/apps/admin/src/features/couples/data/domain-api.ts
+@@ -0,0 +1,8 @@
++import { api } from "@/lib/api";
++import type { Couple } from "./schema";
++
++/** `null` removes the domain. The server cleans up the input and returns what it stored. */
++export async function setCoupleDomain(coupleId: string, domain: string | null): Promise<Couple> {
++  const { couple } = await api.put<{ couple: Couple }>(`/admin/api/couples/${coupleId}/domain`, { domain });
++  return couple;
++}
+diff --git a/apps/admin/src/features/couples/lib/domain-rules.test.ts b/apps/admin/src/features/couples/lib/domain-rules.test.ts
+new file mode 100644
+index 0000000..bde18dc
+--- /dev/null
++++ b/apps/admin/src/features/couples/lib/domain-rules.test.ts
+@@ -0,0 +1,15 @@
++import assert from "node:assert/strict";
++import { test } from "node:test";
++import { canSaveDomain, isSiteLive } from "./domain-rules";
++
++test("only an active, published site is live", () => {
++  assert.equal(isSiteLive({ status: "active", website_status: "published" }), true);
++  assert.equal(isSiteLive({ status: "active", website_status: "draft" }), false);
++  assert.equal(isSiteLive({ status: "suspended", website_status: "published" }), false);
++});
++
++test("save needs a new, non-empty value", () => {
++  assert.equal(canSaveDomain("  ", null), false);
++  assert.equal(canSaveDomain("name.com", "name.com"), false);
++  assert.equal(canSaveDomain("name.com", null), true);
++});
+diff --git a/apps/admin/src/features/couples/lib/domain-rules.ts b/apps/admin/src/features/couples/lib/domain-rules.ts
+new file mode 100644
+index 0000000..a08272d
+--- /dev/null
++++ b/apps/admin/src/features/couples/lib/domain-rules.ts
+@@ -0,0 +1,12 @@
++import type { Couple } from "../data/schema";
++
++/** A custom domain only shows a site that the public lookup serves: active and published. */
++export function isSiteLive(couple: Pick<Couple, "status" | "website_status">): boolean {
++  return couple.status === "active" && couple.website_status === "published";
++}
++
++/** Save is offered only for non-empty input that differs from what is stored. */
++export function canSaveDomain(input: string, stored: string | null): boolean {
++  const value = input.trim();
++  return value !== "" && value !== (stored ?? "");
++}
+diff --git a/apps/admin/src/features/couples/lib/use-custom-domain.ts b/apps/admin/src/features/couples/lib/use-custom-domain.ts
+new file mode 100644
+index 0000000..3155729
+--- /dev/null
++++ b/apps/admin/src/features/couples/lib/use-custom-domain.ts
+@@ -0,0 +1,51 @@
++"use client";
++
++import { useState } from "react";
++import { toast } from "sonner";
++import { mutate } from "swr";
++import { ApiError } from "@/lib/api";
++import { setCoupleDomain } from "../data/domain-api";
++import type { Couple } from "../data/schema";
++import { canSaveDomain } from "./domain-rules";
++
++export function useCustomDomain(couple: Couple) {
++  const [stored, setStored] = useState(couple.custom_domain);
++  const [input, setInput] = useState(couple.custom_domain ?? "");
++  const [error, setError] = useState<string | null>(null);
++  const [saving, setSaving] = useState(false);
++  const [confirmingRemove, setConfirmingRemove] = useState(false);
++
++  async function submit(domain: string | null) {
++    setSaving(true);
++    setError(null);
++    try {
++      const saved = (await setCoupleDomain(couple.couple_id, domain)).custom_domain;
++      setStored(saved);
++      setInput(saved ?? "");
++      toast.success(saved ? "Domain saved" : "Domain removed");
++      mutate("/admin/api/couples");
++    } catch (err) {
++      setError(err instanceof ApiError ? err.message : "Couldn't save the domain");
++    } finally {
++      setSaving(false);
++      setConfirmingRemove(false);
++    }
++  }
++
++  return {
++    stored,
++    input,
++    error,
++    saving,
++    canSave: !saving && canSaveDomain(input, stored),
++    change: (value: string) => {
++      setInput(value);
++      setError(null);
++      setConfirmingRemove(false);
++    },
++    save: () => submit(input),
++    confirmingRemove,
++    /** The first call only asks for confirmation: removing takes a live domain offline. */
++    remove: () => (confirmingRemove ? submit(null) : setConfirmingRemove(true)),
++  };
++}
+diff --git a/apps/api/src/modules/couples/couple-domain.core.test.ts b/apps/api/src/modules/couples/couple-domain.core.test.ts
+new file mode 100644
+index 0000000..975333e
+--- /dev/null
++++ b/apps/api/src/modules/couples/couple-domain.core.test.ts
+@@ -0,0 +1,87 @@
++import assert from "node:assert/strict";
++import { test } from "node:test";
++import { checkDomain, normalizeDomain } from "../../utils/domain.js";
++import { createCoupleDomain } from "./couple-domain.core.js";
++
++function setup() {
++  const rows: Record<string, unknown>[] = [
++    { couple_id: "a", custom_domain: null },
++    { couple_id: "b", custom_domain: null },
++  ];
++  const logs: string[] = [];
++  let writes = 0;
++  const find = (key: string, value: string) => rows.find((r) => r[key] === value) ?? null;
++  const setDomain = createCoupleDomain(
++    {
++      findById: async (id) => find("couple_id", id),
++      findByDomain: async (d) => find("custom_domain", d),
++      setDomain: async (id, d) => {
++        writes += 1;
++        find("couple_id", id)!.custom_domain = d;
++      },
++    },
++    (line) => logs.push(line),
++  );
++  return { setDomain, rows, logs, writes: () => writes };
++}
++
++test("normalizes what an admin pastes", () => {
++  assert.equal(normalizeDomain("  HTTPS://www.Vutha-Sonita.com./?name=x "), "vutha-sonita.com");
++  assert.equal(normalizeDomain("wedding.example.com.kh"), "wedding.example.com.kh");
++});
++
++test("refuses bad shapes and platform hosts", () => {
++  for (const bad of ["", "com", "a b.com", "-a.com", "1.2.3.4", "name_.com", "user@name.com", "name.com:8080"]) {
++    assert.equal(checkDomain(normalizeDomain(bad)), "invalid_domain", bad);
++  }
++  for (const own of ["mongkolka.web.app", "x.firebaseapp.com", "localhost", "a.localhost"]) {
++    assert.equal(checkDomain(own), "reserved_domain", own);
++  }
++  assert.equal(checkDomain("xn--e1afmkfd.xn--p1ai"), "ok");
++});
++
++test("reserves the platform domain, caps input and converts non-Latin names", () => {
++  for (const own of ["mongkolka.com", "vutha.mongkolka.com"]) {
++    assert.equal(checkDomain(own, "Mongkolka.com:443"), "reserved_domain", own);
++  }
++  assert.equal(checkDomain("notmongkolka.com", "mongkolka.com"), "ok");
++  assert.equal(normalizeDomain(`${"/".repeat(99000)}\na`), "");
++  assert.equal(normalizeDomain("https://Café.com/"), "xn--caf-dma.com");
++  assert.equal(normalizeDomain("ｗｗｗ.name.com"), "name.com");
++  assert.equal(normalizeDomain("www。name。com。"), "name.com");
++});
++
++test("sets, repeats without writing, and removes", async () => {
++  const { setDomain, rows, logs, writes } = setup();
++  const set = await setDomain("admin1", "a", "https://www.Name.com/");
++  assert.equal(set.ok && set.couple.custom_domain, "name.com");
++  assert.equal((await setDomain("admin1", "a", "name.com")).ok, true);
++  assert.equal(writes(), 1);
++  assert.equal((await setDomain("admin1", "a", null)).ok, true);
++  assert.equal(rows[0]!.custom_domain, null);
++  assert.equal(logs.length, 2);
++  assert.match(logs[1]!, /admin=admin1 couple=a from=name\.com to=-/);
++});
++
++test("a domain belongs to one couple", async () => {
++  const { setDomain, rows } = setup();
++  const [first, second] = await Promise.all([setDomain("x", "a", "name.com"), setDomain("x", "b", "www.name.com")]);
++  assert.equal(first.ok, true);
++  assert.deepEqual(second, { ok: false, error: "domain_taken" });
++  assert.equal(rows[1]!.custom_domain, null);
++});
++
++test("couples without a domain never collide", async () => {
++  const { setDomain } = setup();
++  assert.equal((await setDomain("x", "a", null)).ok, true);
++  assert.equal((await setDomain("x", "b", null)).ok, true);
++});
++
++test("rejects unknown couples and non-string input", async () => {
++  const { setDomain, writes } = setup();
++  assert.deepEqual(await setDomain("x", "nope", "name.com"), { ok: false, error: "not_found" });
++  for (const input of [undefined, 5, "", {}]) {
++    assert.deepEqual(await setDomain("x", "a", input), { ok: false, error: "invalid_domain" });
++  }
++  assert.equal(writes(), 0);
++});
+diff --git a/apps/api/src/modules/couples/couple-domain.core.ts b/apps/api/src/modules/couples/couple-domain.core.ts
+new file mode 100644
+index 0000000..0b662d7
+--- /dev/null
++++ b/apps/api/src/modules/couples/couple-domain.core.ts
+@@ -0,0 +1,47 @@
++import { KeyedLock } from "../../utils/keyed-lock.js";
++import { checkDomain, normalizeDomain } from "../../utils/domain.js";
++
++type Row = Record<string, unknown>;
++
++export interface CoupleDomainStore {
++  findById(coupleId: string): Promise<Row | null>;
++  findByDomain(domain: string): Promise<Row | null>;
++  setDomain(coupleId: string, domain: string | null): Promise<unknown>;
++}
++
++export type SetDomainError = "invalid_domain" | "reserved_domain" | "domain_taken" | "not_found";
++
++export type SetDomainResult = { ok: true; couple: Row } | { ok: false; error: SetDomainError };
++
++export function createCoupleDomain(store: CoupleDomainStore, log: (line: string) => void, rootDomain = "") {
++  // One API instance: a single lock keeps two saves from both passing the "is it taken" check.
++  const lock = new KeyedLock();
++
++  /** `input` is the raw request value: a string to set, `null` to remove. */
++  return function setDomain(adminId: string, coupleId: string, input: unknown): Promise<SetDomainResult> {
++    return lock.run("custom_domain", async (): Promise<SetDomainResult> => {
++      let domain: string | null = null;
++      if (input !== null) {
++        if (typeof input !== "string") return { ok: false, error: "invalid_domain" };
++        domain = normalizeDomain(input);
++        const check = checkDomain(domain, rootDomain);
++        if (check !== "ok") return { ok: false, error: check };
++      }
++
++      const couple = await store.findById(coupleId);
++      if (!couple) return { ok: false, error: "not_found" };
++
++      const previous = (couple.custom_domain as string | null | undefined) || null;
++      if (previous === domain) return { ok: true, couple };
++
++      if (domain) {
++        const owner = await store.findByDomain(domain);
++        if (owner && owner.couple_id !== coupleId) return { ok: false, error: "domain_taken" };
++      }
++
++      await store.setDomain(coupleId, domain);
++      log(`couple domain changed: admin=${adminId} couple=${coupleId} from=${previous ?? "-"} to=${domain ?? "-"}`);
++      return { ok: true, couple: { ...couple, custom_domain: domain } };
++    });
++  };
++}
+diff --git a/apps/api/src/utils/domain.ts b/apps/api/src/utils/domain.ts
+new file mode 100644
+index 0000000..876d642
+--- /dev/null
++++ b/apps/api/src/utils/domain.ts
+@@ -0,0 +1,35 @@
++import { domainToASCII } from "node:url";
++
++/** Longer than any URL worth pasting. Checked first: the clean-up regexes are slow on huge input. */
++const MAX_INPUT_LENGTH = 2048;
++
++/** Labels of letters/digits/hyphens, ending in a TLD that is not numeric (so an IP address is refused). */
++const DOMAIN_PATTERN =
++  /^(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+([a-z]{2,63}|xn--[a-z0-9-]{2,59})$/;
++
++/** Hosts the public site treats as its own (apps/web `isMainHost`): a couple can never claim them. */
++const RESERVED_SUFFIXES = ["web.app", "firebaseapp.com", "localhost"];
++
++/** What an admin pasted ("https://www.Name.com/x") reduced to the one hostname we store. */
++export function normalizeDomain(raw: string): string {
++  if (raw.length > MAX_INPUT_LENGTH) return "";
++  let host = raw
++    .trim()
++    .toLowerCase()
++    .replace(/^https?:\/\//, "")
++    .replace(/[/?#].*$/, "");
++  // Non-Latin names (Khmer, accented) are stored in their "xn--" form, as DNS and browsers use them.
++  // Converted before the clean-up below: full-width letters and dots only then look like "www.".
++  if (/[^\p{ASCII}]/u.test(host)) host = domainToASCII(host) || host;
++  return host.replace(/\.$/, "").replace(/^www\./, "");
++}
++
++export type DomainCheck = "ok" | "invalid_domain" | "reserved_domain";
++
++/** `rootDomain` is the platform's own domain (env `ROOT_DOMAIN`); it and its subdomains are reserved. */
++export function checkDomain(domain: string, rootDomain = ""): DomainCheck {
++  const root = normalizeDomain(rootDomain).replace(/:\d+$/, "");
++  const reserved = root ? [...RESERVED_SUFFIXES, root] : RESERVED_SUFFIXES;
++  if (reserved.some((s) => domain === s || domain.endsWith(`.${s}`))) return "reserved_domain";
++  return DOMAIN_PATTERN.test(domain) ? "ok" : "invalid_domain";
++}

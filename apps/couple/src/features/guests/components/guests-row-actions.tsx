@@ -12,7 +12,7 @@ import {
 } from "@mongkolka/ui/dropdown-menu";
 import { api } from "@/lib/api";
 import { useApiQuery } from "@/lib/use-api-query";
-import { buildInviteLink } from "@/lib/site-url";
+import { buildInviteLink, isPlainLinkName } from "@/lib/site-url";
 import type { WebsiteSettings } from "@/features/website/data/schema";
 import type { Guest } from "../data/schema";
 import { useGuests } from "./guests-provider";
@@ -29,9 +29,15 @@ export function GuestsRowActions({ row }: { row: Row<Guest> }) {
       return;
     }
 
+    const names = guest.plus_one && guest.plus_one_name ? [guest.name, guest.plus_one_name] : [guest.name];
+
     try {
-      const { code } = await api.post<{ code: string }>(`/couple/api/guests/${encodeURIComponent(guest.guest_id)}/invite-link`);
-      await navigator.clipboard.writeText(buildInviteLink(slug, code));
+      // Khmer names go by a short server-kept code; plain English names stay readable in the link.
+      const target = isPlainLinkName(names)
+        ? { names }
+        : await api.post<{ code: string }>(`/couple/api/guests/${encodeURIComponent(guest.guest_id)}/invite-link`);
+      const link = buildInviteLink(slug, target);
+      await navigator.clipboard.writeText(link);
       toast.success("Invitation link copied to clipboard");
     } catch {
       toast.error("Couldn't copy the link — try again");

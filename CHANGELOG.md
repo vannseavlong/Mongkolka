@@ -2,6 +2,13 @@
 
 Merges to `main` across all projects, newest first. Tags: `[Web]`/`[API]`/`[Admin]`. Format and rules: `Tasks/README.md`.
 
+## 2026-12-15 · [Web] feat(web): wedding site loader while the API wakes up
+- Owner: SNLRLONG
+- Task: `Tasks/4-testing/Web-wedding-site-loader.md`
+- Branch/PR: `feat/wedding-site-loader`
+- What changed: public wedding site, gallery and wishes/photos pages show the two-ring icon with the diamond, then "កំពុងបើក… / Opening…" with a timed bar after 3 s, then a single Try again button after 90 s. Language follows `?lang=`, otherwise both. `useApi` now retries network errors and 502/503/504 with backoff for up to 90 s, so a cold Render start no longer shows "Couldn't load this site"
+- Needs: web deploy only, no API, sheet or seed step
+
 ## 2026-12-15 · [Web] fix(templates): plain, readable font for guest names on wish cards
 - Owner: SNLRLONG
 - Task: `Tasks/4-testing/Web-wedding-site-mobile-text.md` (follow-up)

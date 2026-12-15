@@ -4,6 +4,7 @@ import { createContext, useContext, useState, type ReactNode } from "react";
 import { GRACE_EN, GRACE_KH } from "./sections/grace/strings";
 import { SKIN_EN, SKIN_KH } from "./sections/skin-strings";
 import type { SkinKey } from "./sections/skins";
+import { KHMER_BODY_FONT } from "./chrome/fonts";
 
 export type Language = "en" | "kh";
 
@@ -257,7 +258,8 @@ export function LanguageToggle({ theme }: { theme?: { text_color?: string } }) {
       type="button"
       onClick={() => setLanguage(language === "en" ? "kh" : "en")}
       className="fixed right-4 top-4 z-[60] rounded-full border bg-white/90 px-3 py-1.5 text-sm font-medium shadow-sm backdrop-blur"
-      style={{ color: theme?.text_color ?? "#111111" }}
+      // In English the button reads "ខ្មែរ": name a Khmer font, or phones without a Khmer system font show broken glyphs.
+      style={{ color: theme?.text_color ?? "#111111", fontFamily: language === "en" ? KHMER_BODY_FONT : undefined }}
     >
       {t("lang.toggle")}
     </button>

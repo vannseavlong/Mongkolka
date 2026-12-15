@@ -2,6 +2,13 @@
 
 Merges to `main` across all projects, newest first. Tags: `[Web]`/`[API]`/`[Admin]`. Format and rules: `Tasks/README.md`.
 
+## 2026-12-15 · [Web] fix(templates): guest wishes fit on phones, cleaner Khmer and English line breaks
+- Owner: SNLRLONG
+- Task: `Tasks/4-testing/Web-wedding-site-mobile-text.md`
+- Branch/PR: `fix/wedding-site-mobile-text`
+- What changed: Covenant `/wishes` page shows one full-width column of wish cards on phones (two columns ran off screen) and fixed-width columns from 640px; wish signature left-aligned. Every site: headings balance their lines and paragraphs avoid a lone last word; invitation parents break after "&"; Khmer agenda times and gift labels lose the letter-spacing that pulled Khmer letters apart; the language button uses a Khmer font for "ខ្មែរ"
+- Needs: web deploy only, no API, sheet or seed step
+
 ## 2026-12-06 · [API][Web] feat(share): short guest invitation links, JPEG share previews
 - Owner: SNLRLONG
 - Task: none (direct request)

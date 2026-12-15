@@ -68,6 +68,8 @@ export const COVENANT_CSS = `
 .cv-link:hover{transform:translateY(-1px)}
 .cv-link:focus-visible{outline:2px solid var(--cv-mid);outline-offset:3px}
 .cv-wish{break-inside:avoid;position:relative;padding:22px 20px 18px;border-radius:22px;text-align:center}
+.cv-wish-grid{grid-template-columns:minmax(0,1fr);max-width:28rem;align-items:start}
+@media (min-width:640px){.cv-wish-grid{grid-template-columns:repeat(auto-fill,17rem);max-width:64rem}}
 
 .cv-lazy{position:relative;display:block;width:100%;overflow:hidden;background:linear-gradient(110deg,var(--cv-tint) 30%,var(--cv-tint-hi) 50%,var(--cv-tint) 70%);background-size:220% 100%;animation:cv-shimmer 1.5s linear infinite}
 .cv-lazy>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.05);filter:blur(12px);transition:opacity .7s ease,transform 1s cubic-bezier(.2,.8,.2,1),filter .7s ease;will-change:opacity,transform}

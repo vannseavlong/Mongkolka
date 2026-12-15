@@ -36,7 +36,7 @@ const invitation = {
 describe("invitation_khmer", () => {
   it("shows both families, lunar + derived solar date, English date and monogram", () => {
     const html = render("invitation", "invitation_khmer", "kh", invitation);
-    for (const needle of ["លោក ស៊ុន សម្បត្តិ", "លោកស្រី ជា សុភា", "កូនប្រុសនាម", "ថ្ងៃសុក្រ ៣កើត ខែភទ្របទ", "ត្រូវនឹងថ្ងៃទី២៩ ខែឧសភា ឆ្នាំ២០២៦", "FRIDAY 29th MAY 2026", "Mr. Chham Vuthy &amp; Mrs. Ly Sreyneang", "C &amp; C", "ម៉ោង ៥:០០ ល្ងាច"]) {
+    for (const needle of ["លោក ស៊ុន សម្បត្តិ", "លោកស្រី ជា សុភា", "កូនប្រុសនាម", "ថ្ងៃសុក្រ ៣កើត ខែភទ្របទ", "ត្រូវនឹងថ្ងៃទី២៩ ខែឧសភា ឆ្នាំ២០២៦", "FRIDAY 29th MAY 2026", "Mr. Chham Vuthy &amp;</span>", ">Mrs. Ly Sreyneang</span>", "C &amp; C", "ម៉ោង ៥:០០ ល្ងាច"]) {
       assert.ok(html.includes(needle), `missing: ${needle}`);
     }
   });
@@ -70,6 +70,10 @@ describe("agenda_khmer", () => {
     assert.ok((kh.match(/<svg/g) ?? []).length >= 3 + 4, "icons present");
     const en = render("agenda", "agenda_khmer", "en", agenda);
     assert.ok(en.includes("Procession of gifts") && en.includes("Hair-cutting") && en.includes("Friday, 29 May 2026"));
+  });
+  it("tracks the time letters in English only (spacing pulls Khmer digits apart)", () => {
+    assert.ok(!render("agenda", "agenda_khmer", "kh", agenda).includes("letter-spacing:0.1em"));
+    assert.ok(render("agenda", "agenda_khmer", "en", agenda).includes("letter-spacing:0.1em"));
   });
   it("is empty without items", () => {
     assert.equal(render("agenda", "agenda_khmer", "en", { days: [{ date: "2026-05-29", items: [] }] }), "");

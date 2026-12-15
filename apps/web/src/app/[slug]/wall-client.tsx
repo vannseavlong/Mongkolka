@@ -13,7 +13,8 @@ import {
   type GuestbookData,
   type WallStatus,
 } from "@mongkolka/templates";
-import { PageLoading, PageMessage } from "@/components/loading-state";
+import { PageMessage } from "@/components/loading-state";
+import { WeddingLoading } from "@/components/wedding-loading";
 import { guestGreetingFrom } from "@/lib/guest-name";
 import { useRouteParam } from "@/lib/route-param";
 import { useApi } from "@/lib/use-api";
@@ -55,8 +56,8 @@ export function WallClient({ page }: { page: "wishes" | "photos" }) {
 
   const Page = page === "wishes" ? CovenantWishesPage : CovenantPhotosPage;
   if (site.status === "not-found") return <PageMessage withChrome={false} title="Page not found" body="This wedding website doesn't exist or isn't published." />;
-  if (site.status === "error") return <PageMessage withChrome={false} title="Couldn't load this page" body="Please try again in a moment." />;
-  if (site.status === "loading" || !slug) return <PageLoading withChrome={false} />;
+  if (site.status === "error") return <WeddingLoading lang={query.get("lang")} failed />;
+  if (site.status === "loading" || !slug) return <WeddingLoading lang={query.get("lang")} />;
 
   const { data } = site;
   if (!data.template) return <PageMessage withChrome={false} title="Not ready yet" body="This wedding website isn't ready yet." />;

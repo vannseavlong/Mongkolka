@@ -2,6 +2,13 @@
 
 Merges to `main` across all projects, newest first. Tags: `[Web]`/`[API]`/`[Admin]`. Format and rules: `Tasks/README.md`.
 
+## 2026-12-15 · [Web] fix(templates): plain, readable font for guest names on wish cards
+- Owner: SNLRLONG
+- Task: `Tasks/4-testing/Web-wedding-site-mobile-text.md` (follow-up)
+- Branch/PR: `fix/wish-card-name-font`
+- What changed: Covenant wish cards (home page and `/wishes`) show the guest's name in the site's reading font, semibold, in the accent colour, instead of the English script font or Moul
+- Needs: web deploy only
+
 ## 2026-12-15 · [Web] fix(templates): guest wishes fit on phones, cleaner Khmer and English line breaks
 - Owner: SNLRLONG
 - Task: `Tasks/4-testing/Web-wedding-site-mobile-text.md`

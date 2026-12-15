@@ -76,12 +76,9 @@ function WishList({ theme, data }: Pick<PageProps, "theme" | "data">) {
   const photos = new Map((data?.photos ?? []).map((p) => [p.photo_id, p]));
   const wishes = wishesWithWords(data);
   return (
-    // Fixed-width tracks centred as a group: a few cards sit in the middle instead of leaving an empty column on the right.
-    <ul
-      data-zoom-group
-      className="m-0 mx-auto grid max-w-5xl list-none justify-center gap-5 p-0 pt-2"
-      style={{ gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 17rem), 17rem))", alignItems: "start" }}
-    >
+    // One full-width column on phones; from `sm` up, fixed-width tracks centred as a group (see `.cv-wish-grid`).
+    // `w-full` matters: inside the flex column, `mx-auto` alone shrinks the list to its content and the grid overflows the screen.
+    <ul data-zoom-group className="cv-wish-grid m-0 mx-auto grid w-full list-none justify-center gap-5 p-0 pt-2">
       {wishes.map((w, i) => (
         <li key={w.wish_id}>
           <WishCard theme={theme} wish={w} photo={w.photo_id ? photos.get(w.photo_id) : undefined} index={i} />
@@ -97,7 +94,7 @@ function PhotoGrid({ theme, data }: Pick<PageProps, "theme" | "data">) {
   const photos = wallPhotos(data);
   const accent = theme.accent_color;
   return (
-    <ul data-zoom-group className="m-0 mx-auto max-w-5xl list-none columns-2 gap-3 p-0 sm:columns-3 sm:gap-4 lg:columns-4">
+    <ul data-zoom-group className="m-0 mx-auto w-full max-w-5xl list-none columns-2 gap-3 p-0 sm:columns-3 sm:gap-4 lg:columns-4">
       {photos.map((p, i) => (
         <li key={p.photo_id} className="mb-3 break-inside-avoid sm:mb-4">
           <div

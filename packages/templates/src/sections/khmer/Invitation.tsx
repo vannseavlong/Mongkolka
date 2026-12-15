@@ -30,8 +30,13 @@ function Parents({ family }: { family: FamilyView | null }) {
   return (
     <div className="min-w-0 space-y-1.5 text-[13px] leading-relaxed sm:text-sm">
       {family.parents.map((line) => (
+        // One parent per line ("Mr. A &" over "Mrs. B"), so a narrow column never strands half a name.
         <p key={line} className="m-0 break-words font-bold">
-          {line}
+          {line.split(/&\s+/).map((part, i, parts) => (
+            <span key={i} className="block">
+              {i < parts.length - 1 ? `${part}&` : part}
+            </span>
+          ))}
         </p>
       ))}
     </div>

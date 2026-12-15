@@ -111,10 +111,10 @@ export function RegistryKhqr({ theme, content }: RegistryKhqrProps) {
           )}
 
           <dl className="mt-6 space-y-3">
-            {gift.bank && <Row label={t("bank")} value={gift.bank} ink={ink} />}
-            {gift.accountName && <Row label={t("accountName")} value={gift.accountName} ink={ink} />}
+            {gift.bank && <Row label={t("bank")} value={gift.bank} ink={ink} kh={isKh} />}
+            {gift.accountName && <Row label={t("accountName")} value={gift.accountName} ink={ink} kh={isKh} />}
             {gift.accountNumberDisplay && (
-              <Row label={t("accountNumber")} value={gift.accountNumberDisplay} ink={ink} big />
+              <Row label={t("accountNumber")} value={gift.accountNumberDisplay} ink={ink} kh={isKh} big />
             )}
           </dl>
 
@@ -154,10 +154,11 @@ export function RegistryKhqr({ theme, content }: RegistryKhqrProps) {
   );
 }
 
-function Row({ label, value, ink, big }: { label: string; value: string; ink: string; big?: boolean }) {
+function Row({ label, value, ink, big, kh }: { label: string; value: string; ink: string; big?: boolean; kh?: boolean }) {
   return (
     <div>
-      <dt className="text-[0.7rem] uppercase tracking-[0.18em] opacity-75" style={{ color: ink }}>
+      {/* Letter-spacing pulls Khmer clusters apart, so the tracked small caps are for English labels only. */}
+      <dt className={kh ? "text-xs opacity-75" : "text-[0.7rem] uppercase tracking-[0.18em] opacity-75"} style={{ color: ink }}>
         {label}
       </dt>
       <dd

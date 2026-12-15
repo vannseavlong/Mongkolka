@@ -35,11 +35,11 @@ export function WishCard({ theme, wish, photo, index }: { theme: Theme; wish: Gu
             {wish.message}
           </blockquote>
         )}
-        <figcaption className="mt-4 flex items-center gap-3 border-t pt-3" style={{ borderColor: withAlpha(accent, 0.2) }}>
+        <figcaption className="mt-4 flex items-center gap-3 border-t pt-3 text-left" style={{ borderColor: withAlpha(accent, 0.2) }}>
           <span className="grid size-9 shrink-0 place-items-center rounded-full text-sm font-semibold" style={{ ...seal, color: "#fff" }} aria-hidden>
             {guestInitial(wish.name)}
           </span>
-          <span className="min-w-0 break-words" style={{ color: accent, fontFamily: khName ? MOUL_FONT : SCRIPT, fontSize: khName ? "0.9rem" : "1.45rem", lineHeight: khName ? 1.8 : 1.15 }}>
+          <span className="min-w-0 break-words text-balance" style={{ color: accent, fontFamily: khName ? MOUL_FONT : SCRIPT, fontSize: khName ? "0.9rem" : "1.45rem", lineHeight: khName ? 1.8 : 1.15 }}>
             {wish.name}
           </span>
         </figcaption>

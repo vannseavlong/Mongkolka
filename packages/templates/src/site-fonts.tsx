@@ -83,9 +83,21 @@ export function siteFontVars(theme: Partial<Theme>): Record<string, string> {
  * Applies the couple's fonts to everything inside, without adding a box to the layout. The wrapper is always there:
  * adding it only once a font is chosen would remount the whole site while the builder previews a design.
  */
+/**
+ * Line breaking for every wedding site: headings even out their lines and paragraphs avoid a lone last word, so a
+ * name or a date does not end on a one-word line on a narrow phone. Only `text-wrap-style`, so `whitespace-nowrap` still
+ * holds; browsers without it just ignore the rule.
+ */
+const SITE_TEXT_CSS = `.mk-site :is(h1,h2,h3,h4){text-wrap-style:balance}.mk-site :is(p,blockquote,dd,figcaption,li){text-wrap-style:pretty}`;
+
 export function SiteFonts({ theme, children }: { theme: Theme; children: ReactNode }) {
   const vars = siteFontVars(theme);
   return (
-    <div style={{ display: "contents", fontFamily: vars["--site-body"], ...vars } as CSSProperties}>{children}</div>
+    <div className="mk-site" style={{ display: "contents", fontFamily: vars["--site-body"], ...vars } as CSSProperties}>
+      <style href="mk-site-text" precedence="mk-site-text">
+        {SITE_TEXT_CSS}
+      </style>
+      {children}
+    </div>
   );
 }

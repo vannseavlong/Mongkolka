@@ -79,7 +79,7 @@ export function AgendaKhmer({ theme, content }: AgendaKhmerProps) {
                   <Node item={item} theme={theme} />
                   <div className="min-w-0">
                     {item.time && (
-                      <p className="m-0 text-[13px] font-semibold" style={{ fontFamily: CINZEL_FONT, color: theme.accent_color, letterSpacing: "0.1em" }}>
+                      <p className="m-0 text-[13px] font-semibold" style={{ fontFamily: language === "en" ? CINZEL_FONT : undefined, color: theme.accent_color, letterSpacing: language === "en" ? "0.1em" : "normal" }}>
                         {localizeDigits(item.time, language)}
                       </p>
                     )}

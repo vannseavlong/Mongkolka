@@ -1,248 +1,202 @@
 # Mongkolka — Project Overview
 
-Wedding planning platform. Couples plan their wedding and run a customizable wedding
-website; vendors (photographers, salons, food service, hotels, honeymoon planners,
-decorators, …) list and manage their services; admins run the marketplace.
+The map of the project: what it is, how it is built, what works, what does not.
+Last checked against the code: 2026-12-15 (commit 5311b6a).
 
-This file is the map of the project. Read [TODO.md](./TODO.md) for the phased build
-checklist (what's done vs. still open), and
-[docs/backend-schema.md](./docs/backend-schema.md) + [docs/tasks/](./docs/tasks/) for
-the detailed design each area was built against.
-
-**Status**: all four apps (admin, couple, vendor, web) and the backend are built and
-wired end-to-end — auth, the full couple-planning + website-builder flow, vendor
-listings, admin approvals/catalogs, and the public guest-facing site with RSVP, plus
-`apps/web`'s public vendor marketplace and template preview. See [TODO.md](./TODO.md)
-for the precise list of what's still open (custom-domain link previews and self-service, a dedicated
-registration chooser, messaging, payments, invitation cards — none of these are
-started).
+**If this file disagrees with another doc, check the code.** Older design docs explain
+why things were built, and parts of them are out of date (see §9).
 
 ---
 
-## 1. Roles & surfaces
+## 1. Product
 
-| Role | Surface | Where it runs (dev) | Auth |
-|---|---|---|---|
-| Admin | Admin portal | `apps/admin`, `localhost:3001` | Login-only (invited/seeded, no self-signup) |
-| Couple | Couple portal | `apps/couple`, `localhost:3002` | Self-register → pending → admin-approved |
-| Vendor | Vendor portal | `apps/vendor`, `localhost:3003` | Self-register → pending → admin-approved |
-| Public | Couple's own wedding site | `apps/web`, `/{slug}` | None |
-| Public | Landing / marketing | `apps/web`, `/` | None |
+A wedding platform, first aimed at Cambodian couples (Khmer and English invitations,
+USD and KHR gifts). Couples plan the wedding, manage guests and publish a wedding
+website or e-invitation. Vendors (photographers, salons, food, hotels, honeymoon,
+decoration) list their services. Admins run the marketplace and the template catalog.
 
-Each portal is its own Next.js app talking to `apps/api` (Express) over HTTP; there's
-no shared session between them beyond the identical JWT-in-localStorage pattern.
-Public wedding sites are **path-based** (`mongkolka.web.app/{slug}`), not
-subdomain routed; a custom domain resolves by host (`/public/api/site-by-domain`) and an
-admin sets `couples.custom_domain` on the Couples page. Firebase Hosting and DNS setup are manual (see [TODO.md](./TODO.md) Phase 6).
+| Role | App | Dev URL | Live host (Firebase Hosting) | Sign-in |
+|---|---|---|---|---|
+| Admin | `apps/admin` | `localhost:3001` | `admin-mongkolka.web.app` | Invited or seeded only |
+| Couple | `apps/couple` | `localhost:3002` | `couple-mongkolka.web.app` | Self-register, then admin approval |
+| Vendor | `apps/vendor` | `localhost:3003` | `vendor-mongkolka.web.app` | Self-register, then admin approval |
+| Public | `apps/web` | `localhost:3000` | `mongkolka.web.app` | None |
 
-Admin manages couples & vendors (approve/reject/suspend) and the template/component
-catalog. Couple plans their wedding (checklist, budget, milestones), manages guests,
-and builds their public wedding website from the template system. Vendor manages
-their profile/portfolio/services and reads their bookings (booking creation itself —
-the couple↔vendor side — isn't built; see [TODO.md](./TODO.md) Phase 3/7).
+Sign-in is Google OAuth or email and password, both ending in a JWT (7 days by
+default) kept in localStorage. Each portal has its own session.
 
-### The couple account is multi-user
-
-A wedding has **one** tenant (one Google Sheet, one row in `couples`), but **two**
-people — both partners — can each log in with their own Google account and reach the
-same couple portal and the same data. This is the same shape as "multiple staff
-accounts under one branch," not "one user owns one account." Modeled via `couples` +
-`couple_members` (see [docs/backend-schema.md](./docs/backend-schema.md#couples)).
-
-The first partner goes through the normal self-register → pending → admin-approve
-flow (`selfRegisterOnUser`, unchanged). Inviting the second partner is a **separate**
-path that does *not* go through that flow: `POST /couple/api/members/invite` creates
-the second login identity directly as `active`, pointed at the **same**
-`actor_sheet_id` — no second sheet, no second approval, since they're joining an
-already-active tenant, not registering a new one. See
-`apps/api/src/modules/couple-members/` and
-[docs/tasks/couple.md](./docs/tasks/couple.md).
+**A couple is one tenant with several logins.** Both partners (and invited
+collaborators) use their own account and reach the same Google Sheet. The first
+partner registers and is approved; `POST /couple/api/members/invite` creates further
+members directly as active, with no second sheet or approval.
 
 ---
 
-## 2. Tech stack & architecture decisions
+## 2. Stack and layout
 
-### Monorepo
-
-Turborepo + pnpm workspaces.
+Turborepo + pnpm 11.8.0 workspaces, Node >= 20, TypeScript.
 
 ```
 apps/
-  web/      Next.js — landing/marketing (`/`) + public per-couple wedding
-            sites (`/[slug]`, path-based, reads a public unauthenticated API)
-  admin/    Next.js — admin portal
-  couple/   Next.js — couple portal
-  vendor/   Next.js — vendor portal
-  api/      Express + longcelot-sheet-db (Google Sheets-backed DB), Google OAuth
-            login for all 3 portals, layered config/middlewares/modules/routes
-
+  web/      Next.js 16: landing, marketplace, templates, public couple sites
+  admin/    Next.js 16: admin portal
+  couple/   Next.js 16: couple portal and website builder
+  vendor/   Next.js 16: vendor portal
+  api/      Express 4 + longcelot-sheet-db (Google Sheets as the database)
 packages/
+  ui/                 shared shadcn/ui components, data table, theme tokens
+  templates/          template registry, sections, i18n, SiteRenderer
+  eslint-config/      shared lint config
   typescript-config/  shared tsconfig
-  eslint-config/       shared eslint flat config
-  ui/                  shared shadcn/ui component set + data-table/layout primitives
-  templates/           template registry, theme cascade, section components, i18n,
-                       the shared SiteRenderer (couple-portal preview + public site)
 ```
 
-`packages/types` (a shared TS-interfaces package mirroring backend schemas) was
-considered and **skipped** — each app defines its own small zod schemas per feature
-(`features/<name>/data/schema.ts`), which has been enough; revisit only if real
-duplication/drift shows up, not preemptively.
+Frontends use React 19, Tailwind v4, shadcn/ui, lucide-react, SWR, react-hook-form +
+zod, and Motion for animation.
 
-### Frontend structure: feature-folder pattern (shadcn-admin adapted)
-
-`apps/admin`, `apps/vendor`, and `apps/couple` all follow the same structure per
-feature: `features/<name>/{data/schema.ts, components/, index.tsx}`, a
-provider+dialogs context for create/edit/delete state, and the shared
-`DataTable` (TanStack Table, in `packages/ui`) for every list. Route files under
-`app/` are thin — they just render the feature's `index.tsx`. This was adapted from
-[satnaing/shadcn-admin](https://github.com/satnaing/shadcn-admin) (cloned locally to
-`Clone-Admin/` as a reference, untracked) — we kept our own Next.js App Router routing
-and JWT auth rather than adopting its TanStack Router/Clerk stack; only the
-organization pattern was ported.
-
-### UI library: shadcn/ui everywhere
-
-All four Next.js apps use **shadcn/ui** as the base component library — buttons,
-dialogs, forms, tables, cards, etc. — installed once into `packages/ui` and consumed
-by every app.
-
-For the public couple websites specifically, we also use **Framer Motion** (`motion`)
-for the opening-section animations, and **lucide-react** for icons everywhere.
-
-### Clone-UI: what it is and how it was used
-
-`/Clone-UI` is a Figma Make export ("Global Wedding Platform Design") kept as a
-visual/UX reference (untracked in git, like `Clone-Admin/`). Important context:
-
-- It's a **pure client-side Vite/React SPA prototype** — no real routing, no real API
-  calls (every "save"/"submit" was `setTimeout` + `alert()`/`console.log`), no real
-  auth. None of that was carried over.
-- Its `src/app/components/ui/` folder **was** a complete, standard shadcn/ui component
-  set — used as the seed for `packages/ui` (versioned import specifiers stripped, one
-  real bug fixed in `dialog.tsx`).
-- Its page/feature components (`LandingPage`, `CoupleDashboard`, `GuestManager`,
-  `PlanningManager`, `WebsiteBuilder`, `ServiceProviderDashboard`,
-  `SuperAdminDashboard`, `PublicCouplePage`, etc.) were used as **visual/content**
-  reference only — file organization, fake persistence, hand-rolled forms, and
-  `window.confirm()` were all deliberately not carried over. Real forms use
-  `react-hook-form` + `zod`; destructive actions use a shadcn `AlertDialog`.
-- **Not built**: the fake ABA QR-code payment flow from `WebsiteBuilder` (real
-  payment integration is separate, unscoped future work — see
-  [TODO.md](./TODO.md) Phase 7), and `InvitationCustomizer.tsx` (a separate digital
-  invitation-card concept, distinct from the wedding website — also Phase 7).
-
-### i18n
-
-The public couple site needs one URL, a client-side language toggle, and a `?lang=`
-query param that picks the initial value — not full routing-based i18n
-(`next-intl` et al.). Built as a small shared `LanguageProvider` context + one
-dictionary in `packages/templates/src/i18n.tsx`, covering **UI chrome only**
-(headings, buttons, labels) — a couple's own free-text content (love story, RSVP
-message, etc.) is shown as-is regardless of language, not translated. The
-admin/couple/vendor portals don't have i18n — not needed yet.
-
-### Template system: code owns rendering, sheets own selection + content only
-
-Per the original requirement: **template content is never stored as data in a Sheet
-row**, and a couple gets real freedom over both *what renders* and *what color it
-is* — two independent axes:
-
-- **Component** — which section renders is a `component_id` (a stable string key)
-  resolved per section, falling back to the couple's chosen `site_templates` row's
-  default if not explicitly picked. The `opening` section (the entrance
-  animation) has four genuinely distinct components — sliding curtain, swinging
-  door, book cover, envelope — not recolors of one layout.
-- **Color** — a `Theme` (bg/text/accent/font) resolved by cascade: per-section
-  override → couple's whole-site override → the template's default. Each override is
-  *partial*, so changing one section's accent color doesn't require respecifying
-  everything else.
-
-Both axes are resolved by `packages/templates`' `resolveComponent()`/`resolveTheme()`,
-and rendered by its shared `SiteRenderer` component — used identically by the
-couple-portal builder's live preview (`apps/couple`'s `features/website/`) and the
-real public site renderer (`apps/web`'s `app/[slug]/`), so the two can never drift.
-Full design in [docs/tasks/template.md](./docs/tasks/template.md) and the
-`site_templates` / `section_components` tables in
-[docs/backend-schema.md](./docs/backend-schema.md#site_templates).
-
-### Cross-actor data (bookings, and anything couple↔vendor)
-
-`longcelot-sheet-db` isolates each actor (couple/vendor) in **their own physical
-Google Sheet** — that's the whole point (their own Drive quota, their own data). But a
-booking *inherently* spans two tenants (one couple + one vendor), and there's no third
-kind of sheet to put a cross-tenant row in. **Standing convention**: any record that
-spans two actors lives in the **admin sheet** as neutral ground, and both portals read
-it through a backend endpoint that scopes the query to the caller's own
-`couple_id`/`vendor_id`. The `bookings` table follows this — currently vendor-side
-read-only (`apps/vendor`'s Bookings page); nothing creates a booking yet (couple-side
-booking creation isn't built — see [TODO.md](./TODO.md)). This pattern is not a
-one-off; it's how messaging or reviews would be modeled later too.
-
-### apps/web never talks to Sheets directly
-
-`apps/web` (landing + public couple sites) is a pure consumer of `apps/api` over
-HTTP — it does not import `longcelot-sheet-db` or hold any Google credentials. Public
-site rendering hits `GET /public/api/site/:slug` (unauthenticated), which internally
-does the admin-sheet lookup + the couple's own sheet read, server-side, and returns
-just the rendering data. RSVP submission is a second public endpoint,
-`POST /public/api/site/:slug/rsvp`, which finds-or-creates the matching row in the
-couple's own `guests` table by name (no guest auth exists, so this is a best-effort
-match, not a verified identity).
+Commands: `pnpm dev`, `pnpm build`, `pnpm lint`, `pnpm format`. Tests run per package
+(`pnpm --filter api test`; also `web`, `couple`, `admin`, `ui`, `templates`). API
+typecheck: `pnpm --filter api typecheck`.
 
 ---
 
-## 3. What's built
+## 3. Architecture decisions
 
-- Turborepo + pnpm workspace, 5 apps (`admin`, `couple`, `vendor`, `web`, `api`), 4
-  shared packages (`typescript-config`, `eslint-config`, `ui`, `templates`).
-- `apps/api`, layered as `config/`, `middlewares/`, `utils/`,
-  `modules/<feature>/{model,service,controller,routes}.ts`, `routes/*-api.routes.ts`
-  composing each actor's modules:
-  - Google OAuth login for all 3 portals via `longcelot-sheet-db`'s
-    `createAuthRouter`: admin `login-only`; couple/vendor `open` self-registration
-    landing in `status: 'pending'`; admin approve/reject provisions the actor's real
-    sheet on approve (and the matching `couples`/`vendors` catalog row).
-  - Admin-side modules: users, couples, vendors, vendor-categories, site-templates,
-    section-components, overview stats.
-  - Vendor-side modules: profile, portfolio, services, bookings (read-only).
-  - Couple-side modules: profile, members (invite-partner), guests, budget,
-    checklist, milestones, website (template/theme/sections/publish), overview
-    stats.
-  - Public modules: site resolver + RSVP submission, and a public marketplace
-    resolver (vendor categories, paginated vendor list/detail, active site
-    templates) — all unauthenticated, all read-only.
-  - A global Express error handler (`express-async-errors` + a catch-all
-    middleware) — without it, any async error in a route handler crashed the whole
-    process.
-- Full table design synced live (admin/couple/vendor sheets) — see
-  [docs/backend-schema.md](./docs/backend-schema.md).
-- `apps/admin`, `apps/vendor`, `apps/couple` — feature-folder frontends per §2 above,
-  covering everything in [TODO.md](./TODO.md) phases 2–4.
-- `packages/templates` — theme cascade, component registry, i18n, section
-  components (including `opening`'s four variants), and the shared `SiteRenderer`.
-- `apps/web` — landing page, public marketplace (browse + vendor detail),
-  template gallery + live preview, About/Contact, and the public per-couple
-  site renderer with guest personalization (`?to=`, `?lang=`) and RSVP.
+**Sheets as the database.** `longcelot-sheet-db` gives the admin one shared Google
+Sheet and each couple and vendor their own. The sheet is the tenant boundary, so
+tenant tables have no tenant id. Anything spanning two tenants (for example a
+booking) lives in the admin sheet, and the API scopes it to the caller's own id.
+`ref()` checks only work inside one spreadsheet.
 
-Not built: custom-domain self-service, a dedicated registration chooser,
-couple↔vendor messaging, payments, invitation-card customizer — see
-[TODO.md](./TODO.md) Phases 6–7 for the full list of what's still open.
+**Quota is the main constraint.** Reads and writes share one admin Google grant
+(about 60 requests per minute). The public path must not read Sheets per visitor:
+public sites are cached in memory, guest photos and wishes are written in batches.
+Caches, queues and rate limits are in memory, so the API assumes a single instance.
+
+**Schema changes have a release order.** sheet-db silently drops columns that are not
+in the sheet. Always: `lsdb sync` (dry run first), sync existing couple sheets, then
+deploy the API, then seed, then read one row back.
+
+**API layering.** `config/`, `middlewares/`, `services/`, `utils/`,
+`modules/<feature>/{model,service,controller,routes}.ts`, and `routes/*-api.routes.ts`
+composing each actor: `/admin/api`, `/couple/api`, `/vendor/api`, `/public/api`.
+
+**Frontends are static exports.** All four apps build to static files and call the
+API from the browser. There is no Next.js server, middleware or route handler. In
+`apps/web`, dynamic routes are built once as `_` and `firebase.json` rewrites real
+URLs to them.
+
+**Portal structure.** `features/<name>/{data/schema.ts, components/, index.tsx}`;
+files under `app/` are thin. Lists use the shared `DataTable`. Each app keeps its own
+zod schemas; there is no shared types package.
+
+**Templates: code owns rendering, sheets own selection and content.** Two independent
+choices per section: which component renders it (`component_id`, falling back to the
+template default) and which theme colours it (section override, then whole-site
+override, then template default). `packages/templates` renders both the builder
+preview and the live site, so they cannot drift.
+
+**i18n.** One URL, a client-side Khmer/English toggle and `?lang=`. The dictionary
+covers interface text; couples' own text is shown as written. Portals are English.
 
 ---
 
-## 4. Document map
+## 4. What works
 
-- [TODO.md](./TODO.md) — phased build checklist (what's done, what's open).
-- [docs/backend-schema.md](./docs/backend-schema.md) — full table design (admin sheet
-  + couple sheet + vendor sheet), relationships, and the rationale behind each
-  non-obvious call.
-- [docs/tasks/admin.md](./docs/tasks/admin.md) — admin portal.
-- [docs/tasks/couple.md](./docs/tasks/couple.md) — couple portal (dashboard,
-  planning, guests, invite-partner, website builder).
-- [docs/tasks/vendor.md](./docs/tasks/vendor.md) — vendor portal.
-- [docs/tasks/landing.md](./docs/tasks/landing.md) — `apps/web` marketing surfaces
-  (landing page built; about, contact, marketplace/browse, registration entry not
-  built).
-- [docs/tasks/template.md](./docs/tasks/template.md) — the template/section registry,
-  the couple-portal website builder, and the public per-couple site renderer.
+**Admin:** overview, users, approvals, couples (suspend, custom domain), vendors,
+vendor categories, site templates, section components, themes (separate active theme
+for the landing site and couple portal), About-page stats, contact messages, assist
+requests, platform settings.
+
+**Couple:** dashboard (countdown, headcount, gifts per currency, budget, checklist),
+guests (RSVP status, invitation and relationship fields, gift tracking, short invite
+links), budget, checklist, milestones, profile and members, website builder with live
+preview, image library, optional storage in the couple's own Google Drive, guestbook
+moderation (photos and wishes), request for admin help.
+
+**Vendor:** overview, profile, portfolio, services, bookings (read-only).
+
+**Public (`apps/web`):** landing, marketplace and vendor detail, template gallery with
+preview, About, Contact (with form), and the couple site at `/{slug}` with sub-pages
+`/gallery`, `/photos`, `/wishes`. It supports RSVP, guest wishes and photos,
+self-reported gifts, `?lang=`, and guest names through `?g=<code>` (older `?to=` and
+`?name=` links still work).
+
+**Templates:** Ink & Gold, Khmer Kbach, Botanical Romance, Modern Minimal, Grace
+Blush, Emerald Kbach, Royal Garden, Royal Cream, Sakura Romance, Fairytale Storybook,
+Kids Fantasy Birthday, Covenant Gold & Blush. Which are active is set in the sheet;
+seed files are in `apps/api/seeds/`.
+
+**Assisted editing:** a couple asks for help, an admin accepts (7 days), and opens a
+short-lived token for that couple's portal. The token is rejected unless a route
+allows it, and actions are written to `assist_log`.
+
+**Custom domains:** an admin saves `couples.custom_domain`; the public site looks up
+the couple by hostname. Firebase and DNS setup are manual
+(`docs/custom-domain-guide.md`).
+
+**Guest gifts** are recorded, not processed: a guest reports a gift and the couple
+confirms it. There is no payment integration.
+
+---
+
+## 5. Data (tables by sheet)
+
+Column definitions are in `apps/api/schemas/`, which is the source of truth.
+
+- **Admin sheet:** `users`, `credentials`, `schema_versions`, `couples`,
+  `couple_members`, `vendors`, `vendor_categories`, `bookings`, `site_templates`,
+  `section_components`, `themes`, `stats`, `contact_messages`, `platform_settings`,
+  `couple_drive_connections`, `assist_requests`, `assist_log`
+- **Couple sheet:** `couple_profile`, `website_sections`, `website_assets`, `guests`,
+  `guest_photos`, `guest_wishes`, `budget_categories`, `checklist_items`, `milestones`
+- **Vendor sheet:** `vendor_profile`, `portfolio_items`, `services`
+
+---
+
+## 6. Deployment
+
+- **API:** Render free plan, Singapore, from `main` (`render.yaml`).
+- **Frontends:** Firebase Hosting, deployed by hand: `pnpm deploy:web`,
+  `deploy:admin`, `deploy:couple`, `deploy:vendor`, `deploy:all`.
+- Release the API before the frontends that need new endpoints.
+- Social link previews are generated at web build time for listed slugs only, so a new
+  photo shows after the next build and deploy.
+
+---
+
+## 7. Not built
+
+Couple self-service custom domains (and link previews on them), a registration
+chooser page, creating bookings from the couple side, couple and vendor messaging,
+reviews, payments and automatic gift tracking (KHQR/ABA), digital invitation-card
+customizer.
+
+---
+
+## 8. Known risks and unverified work
+
+- **Uploads on Render use local disk** (`PHOTO_STORAGE=local`), so they are likely
+  lost on restart or redeploy. The S3/R2 driver is untested. Task:
+  `Tasks/2-todo/API-render-hardening.md`.
+- CORS is open to all origins (same task).
+- The free API sleeps when idle; the first request after that is slow.
+- A help-session editor link opened in a new tab may pick up another couple login
+  saved in that browser. Not verified.
+- Many tasks sit in `Tasks/4-testing/`: built, but not fully verified live or at
+  360px. `CHANGELOG.md` states per entry what was not checked.
+
+---
+
+## 9. Document map
+
+| File | Use it for | Freshness |
+|---|---|---|
+| `AGENTS.md`, `CLAUDE.md` | Working rules | Current |
+| `CHANGELOG.md` | What changed recently, what is deployed | Current to 2026-12-06 |
+| `Tasks/PIPELINE.md`, `Tasks/README.md` | Tiers, gates, task stages | Current |
+| `TODO.md` | Phased history and open items | Partly stale |
+| `docs/backend-schema.md` | Why tables are shaped as they are | Missing newer tables and columns |
+| `docs/tasks/*.md` | Original design per area | Older design notes |
+| `docs/custom-domain-guide.md` | Mapping a couple's domain | Current |
+| `docs/grace-template-howto.md` | Using the Grace template | Specific to one template |
+| `apps/api/ER-DIAGRAM.md` | Table diagram | Generated 2026-11-06, stale |

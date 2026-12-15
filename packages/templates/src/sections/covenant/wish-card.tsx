@@ -2,13 +2,9 @@
 
 import type { CSSProperties } from "react";
 import type { GuestbookPhoto, GuestbookWish, Theme } from "../../types";
-import { MOUL_FONT } from "../../chrome/fonts";
 import { goldStops, withAlpha } from "../../chrome/gold";
-import { hasKhmer } from "./intro-logic";
 import { LazyImage } from "./lazy-image";
 import { guestInitial } from "./wall-logic";
-
-const SCRIPT = 'var(--font-script), "Great Vibes", cursive';
 
 /**
  * One guest wish as a card: the guest's photo (if they sent one) on top, then a gold quote mark, the words, and a
@@ -18,7 +14,6 @@ const SCRIPT = 'var(--font-script), "Great Vibes", cursive';
 export function WishCard({ theme, wish, photo, index }: { theme: Theme; wish: GuestbookWish; photo?: GuestbookPhoto; index: number }) {
   const accent = theme.accent_color;
   const g = goldStops(accent);
-  const khName = hasKhmer(wish.name);
   const seal: CSSProperties = { background: `linear-gradient(135deg, ${g.hi}, ${g.mid} 55%, ${g.lo})`, boxShadow: `0 0 0 3px ${withAlpha(accent, 0.15)}` };
   return (
     <figure
@@ -39,7 +34,8 @@ export function WishCard({ theme, wish, photo, index }: { theme: Theme; wish: Gu
           <span className="grid size-9 shrink-0 place-items-center rounded-full text-sm font-semibold" style={{ ...seal, color: "#fff" }} aria-hidden>
             {guestInitial(wish.name)}
           </span>
-          <span className="min-w-0 break-words text-balance" style={{ color: accent, fontFamily: khName ? MOUL_FONT : SCRIPT, fontSize: khName ? "0.9rem" : "1.45rem", lineHeight: khName ? 1.8 : 1.15 }}>
+          {/* The page's own reading font, not a script or Moul: guests' names must be easy to read at card size. */}
+          <span className="min-w-0 break-words text-balance text-[15px] font-semibold leading-snug" style={{ color: accent }}>
             {wish.name}
           </span>
         </figcaption>

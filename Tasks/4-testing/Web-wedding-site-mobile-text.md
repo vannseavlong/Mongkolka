@@ -32,3 +32,6 @@ The wish `<ul>` is a flex item in a `flex-col` parent with `mx-auto`, so it shra
 - Real devices and Safari; only Chromium in the sandbox
 - `apps/web` production build: `next build` fails in the sandbox because `next/font` cannot download Google Fonts (network); not related to this change
 - Real guest photos (image hosts are blocked in the sandbox; layout used empty photo boxes)
+
+## Follow-up: wish card name font (branch `fix/wish-card-name-font`, T1)
+The script font (English) and Moul (Khmer) were hard to read at card size. Names now use the site's reading font, semibold. The couple portal's "English script" font choice is site-wide (hero names too), so it was not the right control for this. Templates tests 410/410, tsc and eslint clean, checked at 360px with Khmer and long English names.

@@ -1,6 +1,6 @@
 "use client";
 
-import { BrandMark } from "@mongkolka/ui/layout/brand-mark";
+import { WeddingRings } from "@/components/wedding-rings";
 import { useElapsed } from "@/lib/use-elapsed";
 import { estimatedProgress, loaderLanguage, waitStage } from "@/lib/wake-wait";
 
@@ -26,7 +26,7 @@ export function WeddingLoading({ lang, failed = false }: { lang?: string | null;
 
   return (
     <main className="flex min-h-svh flex-col items-center justify-center gap-5 bg-background px-6 text-center text-foreground">
-      <BrandMark className="size-16 rounded-2xl motion-safe:animate-pulse" />
+      <WeddingRings className="h-16 w-auto motion-safe:animate-pulse" />
       {/* Always mounted, so screen readers announce the text when it changes. */}
       <p role="status" className="sr-only">
         {announcement}

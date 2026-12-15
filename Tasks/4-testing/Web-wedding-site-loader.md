@@ -8,7 +8,7 @@
 - **Started / updated:** 2026-12-15 / 2026-12-15
 - **Docs:** design sample approved in the project thread (logo, one word, timed bar, Try again)
 - **Depends on:** none. The lasting fix for the wait is the uptime pinger in `Tasks/2-todo/API-render-hardening.md`
-- **Touches:** apps/web/src/lib/wake-wait.ts (+ test), apps/web/src/lib/use-elapsed.ts, apps/web/src/lib/use-api.ts, apps/web/src/components/wedding-loading.tsx, apps/web/src/app/[slug]/{slug-client,wall-client}.tsx (incl. custom-domain lookup), apps/web/src/app/[slug]/gallery/gallery-client.tsx
+- **Touches:** apps/web/src/lib/wake-wait.ts (+ test), apps/web/src/lib/use-elapsed.ts, apps/web/src/lib/use-api.ts, apps/web/src/components/wedding-loading.tsx, apps/web/src/components/wedding-rings.tsx, apps/web/src/app/[slug]/{slug-client,wall-client}.tsx (incl. custom-domain lookup), apps/web/src/app/[slug]/gallery/gallery-client.tsx
 
 ## Goal
 Guests opening a wedding site while the Render API wakes (30 to 60 s) see a branded loader instead of a bare "Loading…", and a cold start no longer ends in "Couldn't load this site".

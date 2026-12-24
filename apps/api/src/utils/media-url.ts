@@ -1,7 +1,7 @@
 import { env } from "../config/env.js";
 
 /**
- * Files this API serves itself live under /uploads (local disk) and /media (a couple's Google Drive). Their URLs are
+ * Files this API serves itself live under /uploads (local disk) and /media (a couple's or the platform's Google Drive). Their URLs are
  * stored as the path only ("/uploads/couples/...") so the sheet does not hold the host, and the host is added when
  * the data leaves the API. Moving the API to another address, or from dev to production, then needs no data change.
  * Anything else (an S3/CDN address, a link typed in) is left exactly as it is, and old rows that still hold a full

@@ -1,7 +1,7 @@
 import type { Readable } from "node:stream";
 import { buildDriveDownloadUrl, extractDriveFileId, type SheetAdapter } from "longcelot-sheet-db";
-import { google, type drive_v3 } from "googleapis";
-import { isNotFound } from "./drive-errors.js";
+import type { drive_v3 } from "googleapis";
+import { createDriveClient, readDriveFile, statDriveFile, type GoogleCredentials } from "./drive-reader.js";
 import { driveActorId } from "./drive-token.store.js";
 import type { DriveFileInfo, DriveGateway } from "./drive.gateway.js";
 
@@ -9,7 +9,7 @@ const MAX_CLIENTS = 200;
 
 interface Deps {
   adapter: SheetAdapter;
-  credentials: { clientId: string; clientSecret: string };
+  credentials: GoogleCredentials;
   refreshTokenFor: (coupleId: string) => Promise<string>;
 }
 
@@ -37,10 +37,8 @@ export function createLsdbDriveGateway(deps: Deps): DriveGateway {
   async function reader(coupleId: string) {
     let r = readers.get(coupleId);
     if (!r) {
-      const auth = new google.auth.OAuth2(deps.credentials.clientId, deps.credentials.clientSecret);
-      auth.setCredentials({ refresh_token: await deps.refreshTokenFor(coupleId) });
+      r = createDriveClient(deps.credentials, await deps.refreshTokenFor(coupleId));
       if (readers.size >= MAX_CLIENTS) readers.clear();
-      r = google.drive({ version: "v3", auth });
       readers.set(coupleId, r);
     }
     return r;
@@ -66,22 +64,11 @@ export function createLsdbDriveGateway(deps: Deps): DriveGateway {
     },
 
     async stat(coupleId, fileId): Promise<DriveFileInfo | null> {
-      try {
-        const { data } = await (await reader(coupleId)).files.get({
-          fileId,
-          fields: "mimeType,size,md5Checksum,trashed",
-        });
-        if (data.trashed || !data.mimeType) return null;
-        return { mimeType: data.mimeType, size: Number(data.size ?? 0), etag: data.md5Checksum ?? "" };
-      } catch (err) {
-        if (isNotFound(err)) return null;
-        throw err;
-      }
+      return statDriveFile(await reader(coupleId), fileId);
     },
 
     async read(coupleId, fileId): Promise<Readable> {
-      const res = await (await reader(coupleId)).files.get({ fileId, alt: "media" }, { responseType: "stream" });
-      return res.data as Readable;
+      return readDriveFile(await reader(coupleId), fileId);
     },
 
     evict(coupleId) {

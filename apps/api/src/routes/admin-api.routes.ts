@@ -12,6 +12,7 @@ import { contactMessagesRouter } from "../modules/contact-messages/contact-messa
 import { sectionComponentsRouter } from "../modules/section-components/section-components.routes.js";
 import { platformSettingsRouter } from "../modules/platform-settings/platform-settings.routes.js";
 import { adminAssistRouter } from "../modules/assist/assist.routes.js";
+import { adminServiceRequestsRouter } from "../modules/service-requests/service-requests.routes.js";
 
 export const adminApiRouter = Router();
 
@@ -29,3 +30,4 @@ adminApiRouter.use(contactMessagesRouter);
 adminApiRouter.use(sectionComponentsRouter);
 adminApiRouter.use(platformSettingsRouter);
 adminApiRouter.use(adminAssistRouter);
+adminApiRouter.use(adminServiceRequestsRouter);

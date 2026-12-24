@@ -20,6 +20,7 @@ import platformSettingsSchema from "../../schemas/admin/platform_settings.js";
 import coupleDriveConnectionsSchema from "../../schemas/admin/couple_drive_connections.js";
 import assistRequestsSchema from "../../schemas/admin/assist_requests.js";
 import assistLogSchema from "../../schemas/admin/assist_log.js";
+import serviceRequestsSchema from "../../schemas/admin/service_requests.js";
 
 import coupleProfileSchema from "../../schemas/couple/profile.js";
 import websiteSectionsSchema from "../../schemas/couple/website_sections.js";
@@ -93,6 +94,7 @@ adapter.registerSchemas([
   coupleDriveConnectionsSchema,
   assistRequestsSchema,
   assistLogSchema,
+  serviceRequestsSchema,
   coupleProfileSchema,
   websiteSectionsSchema,
   guestsSchema,

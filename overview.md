@@ -104,7 +104,7 @@ covers interface text; couples' own text is shown as written. Portals are Englis
 
 **Admin:** overview, users, approvals, couples (suspend, custom domain), vendors,
 vendor categories, site templates, section components, themes (separate active theme
-for the landing site and couple portal), About-page stats, contact messages, assist
+for the landing site and couple portal), stats (no longer shown on the About page), contact messages, assist
 requests, platform settings.
 
 **Couple:** dashboard (countdown, headcount, gifts per currency, budget, checklist),
@@ -116,7 +116,7 @@ moderation (photos and wishes), request for admin help.
 **Vendor:** overview, profile, portfolio, services, bookings (read-only).
 
 **Public (`apps/web`):** landing, marketplace and vendor detail, template gallery with
-preview, About, Contact (with form), and the couple site at `/{slug}` with sub-pages
+preview, Pricing (what is free, what is quoted), About, Contact (with form), and the couple site at `/{slug}` with sub-pages
 `/gallery`, `/photos`, `/wishes`. It supports RSVP, guest wishes and photos,
 self-reported gifts, `?lang=`, and guest names through `?g=<code>` (older `?to=` and
 `?name=` links still work).

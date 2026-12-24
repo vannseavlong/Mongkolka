@@ -9,7 +9,7 @@ export function Features() {
         <SectionHeading
           eyebrow="Why Mongkolka"
           title="Everything you need, in one wedding platform"
-          description="Planning tools, a beautiful website and trusted vendors, all working together."
+          description="Planning tools, a beautiful website and local vendors, all working together."
         />
 
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">

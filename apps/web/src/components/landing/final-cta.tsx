@@ -25,7 +25,7 @@ export function FinalCta() {
             Ready to start planning your wedding?
           </h2>
           <p className="max-w-xl text-primary-foreground/85 sm:text-lg">
-            Join couples across Cambodia planning their wedding, and sharing a website their guests will love.
+            Keep your guests, budget and checklist in one place, and share one website with everyone you invite.
           </p>
           <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
             <Button size="lg" variant="secondary" asChild className="h-12 px-7 text-base">

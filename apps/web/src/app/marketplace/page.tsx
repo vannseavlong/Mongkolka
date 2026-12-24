@@ -46,7 +46,7 @@ function Marketplace() {
 
       <section className="flex flex-col gap-2 px-6 py-10 sm:px-12">
         <h1 className="text-3xl font-medium tracking-tight">Wedding vendors</h1>
-        <p className="text-muted-foreground">Find photographers, venues, salons, and more for your big day.</p>
+        <p className="text-muted-foreground">Browse photographers, salons, hotels and more for your big day.</p>
       </section>
 
       <section className="flex flex-col gap-8 px-6 pb-16 sm:px-12">

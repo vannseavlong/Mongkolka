@@ -28,7 +28,7 @@ export function SiteHeader() {
         <span className="font-display text-2xl leading-none font-medium tracking-tight">Mongkolka</span>
       </Link>
 
-      <nav className="hidden items-center gap-1 md:flex">
+      <nav className="hidden items-center gap-1 lg:flex">
         {NAV_LINKS.map((link) => (
           <Button
             key={link.href}
@@ -43,7 +43,7 @@ export function SiteHeader() {
         ))}
       </nav>
 
-      <div className="hidden items-center gap-2 md:flex">
+      <div className="hidden items-center gap-2 lg:flex">
         <Button variant="ghost" asChild>
           <a href={VENDOR_URL}>For vendors</a>
         </Button>
@@ -54,7 +54,7 @@ export function SiteHeader() {
 
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetTrigger asChild>
-          <Button variant="ghost" size="icon" className="md:hidden">
+          <Button variant="ghost" size="icon" className="lg:hidden">
             <Menu className="size-5" />
             <span className="sr-only">Open menu</span>
           </Button>
@@ -68,7 +68,7 @@ export function SiteHeader() {
               <Button
                 key={link.href}
                 variant="ghost"
-                className={`justify-start ${isActivePath(pathname, link.href) ? "bg-brand-tint text-primary" : ""}`}
+                className={`min-h-11 justify-start ${isActivePath(pathname, link.href) ? "bg-brand-tint text-primary" : ""}`}
                 asChild
                 onClick={() => setOpen(false)}
               >
@@ -78,10 +78,10 @@ export function SiteHeader() {
               </Button>
             ))}
             <div className="my-2 border-t" />
-            <Button variant="ghost" className="justify-start" asChild>
+            <Button variant="ghost" className="min-h-11 justify-start" asChild>
               <a href={VENDOR_URL}>For vendors</a>
             </Button>
-            <Button className="justify-start" asChild>
+            <Button className="min-h-11 justify-start" asChild>
               <a href={COUPLE_URL}>Start planning</a>
             </Button>
           </div>

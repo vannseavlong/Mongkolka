@@ -1,5 +1,7 @@
 export const env = {
   PORT: process.env.PORT ?? "4000",
+  // Render sets RENDER=true itself. It means Cloudflare is in front of us (see utils/client-ip.ts).
+  ON_RENDER: Boolean(process.env.RENDER),
 
   JWT_SECRET: process.env.JWT_SECRET ?? "",
   // How long a login token lasts. The portals clear it on a 401 and ask the user to sign in again.

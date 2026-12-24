@@ -1,5 +1,6 @@
 import type { Request, Response } from "express";
 import type { CoupleRequest } from "../../middlewares/couple-context.middleware.js";
+import { clientIp } from "../../utils/client-ip.js";
 import { PHOTO_STATUSES, type PhotoStatus } from "../guest-photos/guest-photos.limits.js";
 import { GuestWishesService } from "./guest-wishes.service.js";
 
@@ -25,7 +26,7 @@ export const PublicGuestWishesController = {
         gift && typeof gift === "object"
           ? { amount: Number((gift as { amount: unknown }).amount), currency: String((gift as { currency: unknown }).currency) }
           : undefined,
-      ip: req.ip ?? "unknown",
+      ip: clientIp(req),
       uploaderToken: typeof token === "string" ? token.slice(0, 64) : undefined,
     });
     if (!result.ok) {

@@ -7,33 +7,16 @@ import {
   Sparkles,
   Target,
   Users,
-  type LucideIcon,
 } from "lucide-react";
 import { Card, CardContent } from "@mongkolka/ui/card";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
-import { fetchJson } from "@/lib/api";
-
-type StatRecord = {
-  stat_id: string;
-  label: string;
-  value: string;
-  icon: string | null;
-  display_order: number;
-};
-
-const STAT_ICONS: Record<string, LucideIcon> = {
-  heart: Heart,
-  users: Users,
-  globe: Globe,
-  award: Award,
-};
 
 const WHO_WHY = [
   {
     icon: Users,
     title: "Who We Are",
-    text: "Mongkolka is a wedding platform built for couples in Cambodia — bringing planning tools, a shareable wedding website, and a trusted vendor marketplace together in one place.",
+    text: "Mongkolka is a wedding platform built for couples in Cambodia — bringing planning tools, a shareable wedding website, and a vendor marketplace together in one place.",
   },
   {
     icon: Target,
@@ -46,7 +29,7 @@ const MISSION_VISION = [
   {
     icon: Sparkles,
     title: "Our Mission",
-    text: "To make wedding planning simple and joyful for every couple in Cambodia — with intuitive tools, a beautiful shareable website, and trusted local vendors, all in one place.",
+    text: "To make wedding planning simple and joyful for every couple in Cambodia — with intuitive tools, a beautiful shareable website, and local vendors, all in one place.",
   },
   {
     icon: Globe,
@@ -64,7 +47,7 @@ const VALUES = [
   {
     icon: Award,
     title: "Quality & Trust",
-    text: "We only work with vendors who meet our standards, so couples can book with confidence.",
+    text: "We review every new vendor before they appear in the marketplace.",
   },
   {
     icon: Palette,
@@ -74,24 +57,11 @@ const VALUES = [
   {
     icon: MapPin,
     title: "Built for Cambodia",
-    text: "Designed around how couples actually plan weddings here — in English or Khmer, for vendors and traditions across the country.",
+    text: "Made for weddings here, with Khmer and English websites and gifts recorded in riel or dollars.",
   },
 ];
 
-async function getStats(): Promise<StatRecord[]> {
-  try {
-    const data = await fetchJson<{ stats: StatRecord[] }>("/public/api/stats", {
-      next: { revalidate: 300 },
-    });
-    return data?.stats ?? [];
-  } catch {
-    return [];
-  }
-}
-
-export default async function AboutPage() {
-  const stats = await getStats();
-
+export default function AboutPage() {
   return (
     <main className="flex min-h-screen flex-col">
       <SiteHeader />
@@ -105,31 +75,9 @@ export default async function AboutPage() {
           About Mongkolka
         </h1>
         <p className="max-w-xl text-lg text-muted-foreground">
-          Helping couples across Cambodia plan and share their wedding, beautifully.
+          Helping couples in Cambodia plan and share their wedding, beautifully.
         </p>
       </section>
-
-      {/* Stats */}
-      {stats.length > 0 && (
-        <section className="px-6 pb-16 sm:px-12">
-          <div className="mx-auto grid max-w-6xl grid-cols-2 gap-4 sm:grid-cols-4 sm:gap-6">
-            {stats.map((stat) => {
-              const Icon = (stat.icon && STAT_ICONS[stat.icon]) || Sparkles;
-              return (
-                <Card key={stat.stat_id} className="text-center">
-                  <CardContent className="flex flex-col items-center gap-2 pt-6">
-                    <div className="flex size-10 items-center justify-center rounded-full bg-muted">
-                      <Icon className="size-5 text-primary" />
-                    </div>
-                    <div className="text-2xl font-medium text-primary">{stat.value}</div>
-                    <div className="text-sm text-muted-foreground">{stat.label}</div>
-                  </CardContent>
-                </Card>
-              );
-            })}
-          </div>
-        </section>
-      )}
 
       {/* Who we are / Why we exist */}
       <section className="px-6 pb-16 sm:px-12">

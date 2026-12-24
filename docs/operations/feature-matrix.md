@@ -10,11 +10,11 @@ Checked 2026-12-24 against the code on `main` (9922af1). The live sites were not
 | Address `mongkolka.web.app/<name>` | Yes | | Works |
 | Guest list, personal invitation links | Yes | | Works |
 | RSVP | Yes | | Works; guest count is only plus-one yes or no |
-| Guest wishes and photos with approval | Yes | | Works; photos need permanent storage |
+| Guest wishes and photos with approval | Yes | | Works; photos need the couple's Drive connected |
 | Budget, checklist, milestones | Yes | | Works |
 | Download of the guest list | Yes | | Added in this release |
 | Help from an admin inside the couple's site (7 days) | Yes | | Built, not yet proven on real data |
-| Storage in the couple's own Google Drive | Yes | | Built; needs a key on the server |
+| Storage in the couple's own Google Drive | Yes | | Switched on; required before photos can be uploaded |
 | Custom design | | Yes | Request and quote flow added in this release |
 | Custom domain | | Yes | Admin can set one; never tested with a real domain |
 
@@ -34,7 +34,7 @@ These are list prices from the configured plans. The owner should confirm the re
 ## Risks
 | Risk | Effect | State |
 |---|---|---|
-| Photos on a disk that is wiped after 15 idle minutes | Couples lose photos | Driver built, owner decides to switch on |
+| Photos were kept on a disk that is wiped after 15 idle minutes | Couples lost photos | Fixed: photos go only to the couple's own Drive, which they must connect first |
 | A too-large upload stopped the whole API | All sites down | Fixed in this release |
 | Visitor limits counted the proxy instead of the guest | Real guests could be refused | Fixed in this release |
 | RSVP message replaced the couple's private notes | Lost notes | Fixed in this release; earlier losses can only be found in version history |

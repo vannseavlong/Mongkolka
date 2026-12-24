@@ -68,8 +68,10 @@ export function uploadErrorMessage(status: number, fallback?: string, limits: As
       return `Too large. Images must be under ${formatBytes(limits.maxBytes)} and ${limits.maxDimension} pixels on the longest side.`;
     case 415:
       return "Unsupported file type. Use JPEG, PNG, WebP or GIF.";
+    case 424:
+      return "Connect your Google Drive on the Storage page first. Your photos are saved there.";
     case 502:
-      return "Storage is unavailable right now. Please try again.";
+      return "Your Google Drive did not take this photo. Check that it has free space, then try again.";
     case 0:
       return "Network error. Check your connection and try again.";
     default:

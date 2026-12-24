@@ -8,7 +8,7 @@
 - **Worktree:** `Mongkolka/api-render-hardening/` · **Branch:** `feat/api-render-hardening` (created when it moves to 3-in-progress)
 - **Started / updated:** not started / 2026-11-02
 - **Docs:** render.yaml, Tasks/6-deploy/Admin-firebase-hosting.md
-- **Depends on:** needs R2/S3 credentials from the owner (see API-s3-storage-verify)
+- **Depends on:** none
 - **Touches:** apps/api/src/index.ts (CORS), apps/api/src/services/storage/*, render.yaml
 
 ## Goal
@@ -20,7 +20,7 @@ Make the free Render deploy safe for real users: it must not lose uploads on res
 - [ ] G8 PR message  - [ ] G9 human review  - [ ] G10 release plan  - [ ] G11 changelog
 
 ## Done when
-- [ ] `PHOTO_STORAGE=s3` (Cloudflare R2) set on Render; guest photos and builder assets survive a redeploy (finish API-s3-storage-verify first or together)
+- [x] Uploads survive a redeploy: they go to the couple's own Drive (`API-uploads-couple-drive-only`); S3 is no longer needed
 - [ ] CORS limited to the `.web.app` origins (and later the custom domain) instead of `cors()` open to all
 - [ ] Free uptime pinger hitting `/health` about every 10 minutes (cold start is 30-60 s after 15 min idle)
 - [ ] Google redirect URIs for the Render URL confirmed on the OAuth client, Google sign-in tested on admin and couple

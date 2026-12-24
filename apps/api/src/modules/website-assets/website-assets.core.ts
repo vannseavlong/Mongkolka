@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { sameMediaUrl, toPublicUrl, toStoredUrl } from "../../utils/media-url.js";
 import { KeyedLock } from "../../utils/keyed-lock.js";
 import { matchesSignature, readImageSize } from "../../utils/image-signature.js";
+import { DriveNotConnectedError } from "../../services/drive/drive-errors.js";
 import { ALLOWED_MIME, ASSET_LIMITS, type AssetLimits } from "./website-assets.limits.js";
 
 /** Minimal shapes the core needs; the real model/storage satisfy them, tests fake them. */
@@ -49,10 +50,10 @@ export interface Tenant {
   actorSheetId: string;
 }
 
-export type UploadError = "empty" | "too_large" | "unsupported_type" | "image_too_large" | "quota_exceeded" | "storage_failed";
+export type UploadError = "empty" | "too_large" | "unsupported_type" | "image_too_large" | "quota_exceeded" | "drive_not_connected" | "storage_failed";
 export type UploadResult =
   | { ok: true; asset: PublicAsset }
-  | { ok: false; status: 400 | 409 | 413 | 415 | 502; error: UploadError };
+  | { ok: false; status: 400 | 409 | 413 | 415 | 424 | 502; error: UploadError };
 export type DeleteResult =
   | { ok: true }
   | { ok: false; status: 404 | 409; error: "not_found" | "in_use"; sections?: UsageSection[]; cover?: boolean };
@@ -166,7 +167,9 @@ export function createWebsiteAssetsCore(deps: Deps) {
         try {
           url = await storage.put(key, input.body, input.mimeType);
         } catch (err) {
-          console.error(`[website-assets] storage put failed for ${key}`, err);
+          if (err instanceof DriveNotConnectedError) return { ok: false, status: 424, error: "drive_not_connected" };
+          // Only the message: Google errors carry the whole request.
+          console.error(`[website-assets] storage put failed for ${key}: ${err instanceof Error ? err.message : String(err)}`);
           return { ok: false, status: 502, error: "storage_failed" };
         }
         const row = {

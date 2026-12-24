@@ -40,7 +40,7 @@ function useShowResultOnce() {
 const WHAT_IS_STORED = (
   <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-muted-foreground">
     <li>Photos you add to your website and photos your guests share are saved in a “Mongkolka” folder in your Drive.</li>
-    <li>Mongkolka can only open files it created there. It cannot see anything else in your Drive.</li>
+    <li>Mongkolka uses only the photos saved there. Google also asks you to allow viewing your Drive, so that photos from earlier uploads keep showing.</li>
     <li>You can disconnect at any time.</li>
   </ul>
 );
@@ -88,13 +88,13 @@ export function DriveConnectCard() {
 
         {d.connection && !d.connection.available && (
           <p className="text-sm text-muted-foreground">
-            Google Drive storage is not available yet. Your files are stored safely by Mongkolka.
+            Google Drive storage is not available on this server.
           </p>
         )}
 
         {d.connection?.available && d.connection.state === "not_connected" && (
           <>
-            <p className="text-sm">Right now your files are stored by Mongkolka.</p>
+            <p className="text-sm font-medium">Connect your Google Drive to add photos to your website and let your guests share theirs.</p>
             {WHAT_IS_STORED}
             {assisting ? (
               coupleOnly
@@ -125,9 +125,9 @@ export function DriveConnectCard() {
               <AlertTriangle className="size-4" />
               <AlertTitle>Google Drive needs to be reconnected</AlertTitle>
               <AlertDescription>
-                Google stopped our access{d.connection.email ? ` to ${d.connection.email}` : ""}. New uploads are being
-                saved by Mongkolka instead, so nothing is lost. Photos already in your Drive will not show on your
-                website until you reconnect.
+                Google stopped our access{d.connection.email ? ` to ${d.connection.email}` : ""}. You and
+                your guests cannot add photos, and photos already in your Drive will not show on your website, until you
+                reconnect.
               </AlertDescription>
             </Alert>
             {assisting ? (
@@ -167,8 +167,8 @@ function DisconnectButton({ busy, onConfirm }: { busy: boolean; onConfirm: () =>
           <AlertDialogTitle>Disconnect Google Drive?</AlertDialogTitle>
           <AlertDialogDescription>
             Your files stay in your Drive, but photos that are stored there will stop showing on your website, because
-            Mongkolka can no longer open them. Reconnecting the same Google account brings them back. New uploads will
-            be saved by Mongkolka.
+            Mongkolka can no longer open them. Reconnecting the same Google account brings them back. You
+            and your guests cannot add new photos until you connect again.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

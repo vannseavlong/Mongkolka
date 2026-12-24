@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { Main } from "@mongkolka/ui/layout/main";
 import { PageHeader } from "@mongkolka/ui/layout/page-header";
 import { useApiQuery } from "@/lib/use-api-query";
-import { DriveReconnectBanner } from "@/features/storage/components/drive-reconnect-banner";
+import { DriveNeededBanner } from "@/features/storage/components/drive-needed-banner";
 import { PhotoGrid } from "./components/photo-grid";
 import { PROFILE_KEY, PhotoSettingsCard } from "./components/photo-settings-card";
 import { WishesList } from "./components/wishes-list";
@@ -34,7 +34,7 @@ export function Photos() {
       <PageHeader title="Guestbook" description="Photos and wishes your guests share on your wedding website." />
       <Main fluid>
 
-        <DriveReconnectBanner />
+        <DriveNeededBanner guests />
 
         {profile.data && (
           // keyed so the form re-seeds from the server value after a save/refetch

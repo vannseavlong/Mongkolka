@@ -20,7 +20,9 @@ import { Skeleton } from "@mongkolka/ui/skeleton";
 import { cn } from "@mongkolka/ui/utils";
 import { api, ApiError } from "@/lib/api";
 import { useApiQuery } from "@/lib/use-api-query";
-import { DriveReconnectBanner } from "@/features/storage/components/drive-reconnect-banner";
+import { DriveNeededBanner } from "@/features/storage/components/drive-needed-banner";
+import { needsDrive } from "@/features/storage/lib/needs-drive";
+import { useDriveConnection } from "@/features/storage/lib/use-drive-connection";
 import { SECTIONS_KEY } from "../lib/keys";
 import { sectionLabel } from "../workspace/section-labels";
 import type { WebsiteSectionKey } from "../data/schema";
@@ -56,7 +58,7 @@ interface AssetLibraryProps {
   onSelectAll?: (assets: WebsiteAsset[], allSelected: boolean) => void;
   /** Column classes for the tile grid; the default fits a narrow panel. A wide page can pass more columns. */
   gridClassName?: string;
-  /** The reconnect notice is on by default; a page that already shows it elsewhere turns it off. */
+  /** The "connect Google Drive" notice is on by default; a page that already shows it elsewhere turns it off. */
   showDriveNotice?: boolean;
 }
 
@@ -81,7 +83,10 @@ export function AssetLibrary({ selected = [], numbered, onPick, pickLabel = "Sel
   // Uploads keep running when this view closes; the floating dock takes over while it is gone.
   useEffect(() => registerLibraryView(), []);
 
+  const { connection } = useDriveConnection();
+  const noDrive = needsDrive(connection);
   const full = assets.length >= limits.maxPerCouple;
+  const blocked = full || noDrive;
   const allSelected = assets.length > 0 && assets.every((a) => selected.includes(a.url));
   const summary = summarize(uploads);
   const busy = uploads.some((u) => u.status === "uploading" || u.status === "queued");
@@ -99,7 +104,7 @@ export function AssetLibrary({ selected = [], numbered, onPick, pickLabel = "Sel
 
   return (
     <div className="flex flex-col gap-3">
-      {showDriveNotice && <DriveReconnectBanner />}
+      {showDriveNotice && <DriveNeededBanner />}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-sm font-medium">Image library</h3>
         {onSelectAll && assets.length > 0 && (
@@ -121,7 +126,7 @@ export function AssetLibrary({ selected = [], numbered, onPick, pickLabel = "Sel
         tabIndex={-1}
         aria-label="Choose images to upload"
         onChange={(e) => {
-          if (!full && e.target.files) handleFiles(e.target.files);
+          if (!blocked && e.target.files) handleFiles(e.target.files);
           e.target.value = "";
         }}
       />
@@ -136,7 +141,7 @@ export function AssetLibrary({ selected = [], numbered, onPick, pickLabel = "Sel
         onDrop={(e) => {
           e.preventDefault();
           setDragging(false);
-          if (!full) handleFiles(e.dataTransfer.files);
+          if (!blocked) handleFiles(e.dataTransfer.files);
         }}
         className={cn("flex flex-col gap-3 rounded-lg transition-shadow", dragging && "ring-2 ring-primary ring-offset-4")}
       >
@@ -232,9 +237,9 @@ export function AssetLibrary({ selected = [], numbered, onPick, pickLabel = "Sel
               ref={chooseRef}
               type="button"
               aria-label="Add images"
-              aria-disabled={full}
-              aria-describedby={full ? "asset-full-hint" : "asset-upload-hint"}
-              onClick={() => !full && inputRef.current?.click()}
+              aria-disabled={blocked}
+              aria-describedby={blocked ? "asset-blocked-hint" : "asset-upload-hint"}
+              onClick={() => !blocked && inputRef.current?.click()}
               className={cn(
                 "flex aspect-square w-full flex-col items-center justify-center gap-1 rounded-md border-2 border-dashed text-muted-foreground transition-colors hover:border-primary hover:bg-primary/5 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
                 ARIA_DISABLED,
@@ -289,7 +294,7 @@ export function AssetLibrary({ selected = [], numbered, onPick, pickLabel = "Sel
           })}
         </ul>
       )}
-      {!loading && !error && assets.length === 0 && (
+      {!loading && !error && assets.length === 0 && !noDrive && (
         <p className="text-center text-sm text-muted-foreground">No images yet. Tap the + to add your first photo.</p>
       )}
       {assets.length > shown && (
@@ -297,9 +302,11 @@ export function AssetLibrary({ selected = [], numbered, onPick, pickLabel = "Sel
           Show more ({assets.length - shown})
         </Button>
       )}
-        {full ? (
-          <p id="asset-full-hint" className="text-xs text-destructive">
-            Your library is full ({limits.maxPerCouple} images). Delete some to upload more.
+        {blocked ? (
+          <p id="asset-blocked-hint" className="text-xs text-destructive">
+            {noDrive
+              ? "Connect your Google Drive to add photos."
+              : `Your library is full (${limits.maxPerCouple} images). Delete some to upload more.`}
           </p>
         ) : (
           <p id="asset-upload-hint" className="text-xs text-muted-foreground">

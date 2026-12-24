@@ -43,15 +43,10 @@ export function summarizeStorage({ sizes, maxImages, drive }: SummaryInput): Sto
 
 function whereFiles(drive: DriveConnection | null): StorageSummary["where"] {
   if (!drive) return { title: "—", detail: "", tone: "neutral" };
-  if (!drive.available || drive.state === "not_connected") {
-    return {
-      title: "Mongkolka",
-      detail: drive.available ? "Stored safely for you. Connect Google Drive to keep them in your own account." : "Stored safely for you.",
-      tone: "neutral",
-    };
-  }
+  if (!drive.available) return { title: "Mongkolka", detail: "Stored on our server.", tone: "neutral" };
+  if (drive.state === "not_connected") return { title: "Not connected", detail: "Connect Google Drive to add photos.", tone: "warn" };
   if (drive.state === "needs_reconnect") {
-    return { title: "Needs reconnecting", detail: "New uploads are kept by Mongkolka until you reconnect Google Drive.", tone: "warn" };
+    return { title: "Needs reconnecting", detail: "You cannot add photos until you reconnect Google Drive.", tone: "warn" };
   }
   return { title: "Google Drive", detail: drive.email ?? "Your own account", tone: "ok" };
 }

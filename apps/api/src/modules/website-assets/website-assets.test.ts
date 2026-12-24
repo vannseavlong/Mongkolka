@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { DriveNotConnectedError } from "../../services/drive/drive-errors.js";
 import { describe, it } from "node:test";
 import {
   createWebsiteAssetsCore,
@@ -13,7 +14,7 @@ const PNG = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a
 PNG.writeUInt32BE(640, 16);
 PNG.writeUInt32BE(480, 20);
 
-function setup(opts: { putFails?: boolean; createFails?: boolean } = {}) {
+function setup(opts: { putFails?: boolean; noDrive?: boolean; createFails?: boolean } = {}) {
   const assets = new Map<string, AssetRecord[]>();
   const sections = new Map<string, SectionRecord[]>();
   const profiles = new Map<string, { profile_id: string; cover_photo_url?: unknown }>();
@@ -47,6 +48,7 @@ function setup(opts: { putFails?: boolean; createFails?: boolean } = {}) {
   };
   const storageFor = (coupleId: string): AssetStorage => ({
     put: async (key) => {
+      if (opts.noDrive) throw new DriveNotConnectedError("c1");
       if (opts.putFails) throw new Error("disk full");
       files.set(key, coupleId);
       return `https://cdn.test/${key}`;
@@ -154,6 +156,11 @@ describe("website assets: quota and concurrency", () => {
 });
 
 describe("website assets: failures", () => {
+  it("asks the couple to connect their Drive and writes no row", async () => {
+    const { core, assets } = setup({ noDrive: true });
+    assert.deepEqual(await core.upload(A, png), { ok: false, status: 424, error: "drive_not_connected" });
+    assert.equal(assets.get("sheetA")?.length ?? 0, 0);
+  });
   it("reports storage failure and writes no row", async () => {
     const { core, assets } = setup({ putFails: true });
     assert.deepEqual(await core.upload(A, png), { ok: false, status: 502, error: "storage_failed" });

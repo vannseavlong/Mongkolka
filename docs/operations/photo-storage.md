@@ -1,40 +1,24 @@
 # Photo storage
 
-Where uploaded photos go (a couple's website images and guest photos), set by `PHOTO_STORAGE` on the API.
+Every uploaded photo (a couple's website images and their guests' photos) is saved in **the couple's own Google Drive**, in a `Mongkolka` folder. Nothing goes to the platform's Drive (owner decision, 2026-12-24).
 
-| Value | Where files go | Notes |
-|---|---|---|
-| `local` (default) | The API server's own disk, served from `/uploads/...` | Fine for development. On Render's free plan the disk is wiped on every sleep (15 minutes without traffic), restart and deploy, so photos are lost. |
-| `drive` | The platform's own Google Drive, in `Mongkolka uploads/<couple id>/<area>`, served from `/media/platform/...` | Free and permanent. Files stay private in Drive; the API reads them for visitors. |
-| `s3` | An S3-compatible bucket such as Cloudflare R2 | Needs the `S3_*` values. |
+| Situation | What happens to a new photo |
+|---|---|
+| Couple connected their Drive | Saved in their Drive, shown on the site through `/media/<couple id>/<file id>` |
+| Not connected, or Google stopped our access | Refused. The couple is asked to connect; guests read that photo sharing is off |
+| Drive refuses it (for example, it is full) | Refused with "try again". It is never saved on the server, whose disk is wiped after 15 idle minutes |
+| Server without `DRIVE_TOKEN_KEY` (local development) | Saved by the `PHOTO_STORAGE` driver: `local` or `s3` |
 
-Any other value stops the API at startup with a message that lists the allowed values.
+Photos uploaded before this rule stay where they are. Their addresses keep working for as long as the file exists.
 
-A couple who connected their own Google Drive always uses that first. The setting above is for everyone else, and for when a couple's own Drive fails.
+## What the server needs
+`DRIVE_TOKEN_KEY` (`openssl rand -base64 32`), `DRIVE_GOOGLE_REDIRECT_URI` (`<API address>/couple/api/drive/callback`, also listed in the Google OAuth client), the Google Drive API switched on, and the `couple_drive_connections` table (`npx lsdb sync`). Changing the key without `DRIVE_TOKEN_KEY_PREV` disconnects every couple.
 
-## Switch it on in Render
-`drive` uses the Google account that already holds the platform's sheets. There is no new key, permission or sign-in.
+Google app status matters: while the OAuth app is in **Testing**, [Google ends each connection after 7 days](https://developers.google.com/identity/protocols/oauth2#expiration). It must be **In production** for couples to stay connected.
 
-1. Open the API service in Render, then **Environment**.
-2. Set `PHOTO_STORAGE` to `drive` and save. Render restarts the API.
-3. If the service is managed by the Blueprint, also change the value in `render.yaml`. It says `local` today, and the next Blueprint sync would put that back.
-
-## Check that it worked
-1. Use a test couple that has not connected its own Drive, and upload an image in the couple portal.
-2. The image address must contain `/media/platform/`. If it contains `/uploads/`, Drive refused the file: look for `[platform-storage]` in the Render logs, which gives the reason.
-3. In the platform's Google Drive, the file is in `Mongkolka uploads`.
-4. Restart the service in Render. The image must still open.
-5. Delete the image in the portal. It must also leave the Drive folder.
-
-## Go back
-Set `PHOTO_STORAGE` to `local` (or `s3`). Photos already in Drive still open and can still be deleted. Only new uploads go to the other place.
-
-## Limits
-- **Shared space.** Photos use the storage of the platform's Google account (15 GB on a free account), shared with its Gmail and Google Photos. A full account can also stop new sheets from being created, so check the space now and then.
-- **When Drive refuses a file**, the photo is saved on the server's disk so the guest's upload still works, and the log says so. On Render's free plan that copy is lost at the next restart.
-- **Keep the folder and file names in Drive.** Do not rename, move or delete the `Mongkolka uploads` folders while the API runs; if you must, restart the API afterwards. The start of a file name says which couple owns it, and the API refuses to delete a file without it.
-- **First view is slower.** Each first view goes through the API and Google. After that the visitor's browser keeps the image.
-- Changing the setting does not move existing files.
-
-## Photos already lost
-Photos that Render already wiped cannot be recovered by this change. Their entries remain in the couple's library but the image does not open; delete the entry and upload the photo again. Photos still on the disk are also wiped by the restart that switches the setting on, so save any you need first.
+## Check that it works (one test couple)
+1. In the couple portal, open **Storage** and connect a Google account.
+2. Upload an image. Its address must contain `/media/`, and the file must be in the `Mongkolka` folder of that Drive.
+3. Restart the API on Render. The image must still open.
+4. Delete it in the portal. It must also leave the Drive folder.
+5. Disconnect and try to upload: the portal must ask to connect.

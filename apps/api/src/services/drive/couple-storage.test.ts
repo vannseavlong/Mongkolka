@@ -2,13 +2,16 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import type { PhotoStorage } from "../storage/storage.types.js";
 import { createCoupleStorage, driveFolderFor } from "./couple-storage.js";
+import { DriveNotConnectedError } from "./drive-errors.js";
 import type { DriveGateway } from "./drive.gateway.js";
 import { buildMediaUrl, parseMediaUrl } from "./media-url.js";
 
 const API = "https://api.test";
 const FILE = "1AbCdEfGhIjKlMnOp";
+const KEY = "couples/c1/assets/a.jpg";
+const BODY = Buffer.from("x");
 
-function setup(opts: { coupleId?: string; connected?: boolean; uploadError?: unknown; removeError?: unknown } = {}) {
+function setup(opts: { connected?: boolean; uploadError?: unknown; removeError?: unknown } = {}) {
   const calls = { fallbackPut: [] as string[], fallbackDelete: [] as string[], uploads: [] as unknown[], removed: [] as string[], flagged: [] as string[] };
   const fallback: PhotoStorage = {
     async put(key) { calls.fallbackPut.push(key); return `${API}/uploads/${key}`; },
@@ -19,7 +22,7 @@ function setup(opts: { coupleId?: string; connected?: boolean; uploadError?: unk
     async remove(_c: string, id: string) { if (opts.removeError) throw opts.removeError; calls.removed.push(id); },
   } as unknown as DriveGateway;
   const storage = createCoupleStorage({
-    coupleId: opts.coupleId ?? "c1", fallback, drive, publicApiUrl: API, log: () => {},
+    coupleId: "c1", older: fallback, drive, publicApiUrl: API, log: () => {},
     isConnected: async () => opts.connected ?? true,
     markNeedsReconnect: async (c) => { calls.flagged.push(c); },
   });
@@ -35,25 +38,22 @@ describe("couple storage", () => {
     assert.deepEqual(calls.uploads[0], { filename: "a.jpg", mimeType: "image/jpeg", folder: "Mongkolka/assets", body: Buffer.from("x") });
   });
 
-  it("uses the default driver when the couple is not connected", async () => {
+  it("refuses the upload when the couple is not connected, and keeps no copy elsewhere", async () => {
     const { storage, calls } = setup({ connected: false });
-    const url = await storage.put("couples/c1/assets/a.jpg", Buffer.from("x"), "image/jpeg");
-    assert.match(url, /\/uploads\//);
-    assert.equal(calls.uploads.length, 0);
+    await assert.rejects(storage.put(KEY, BODY, "image/jpeg"), DriveNotConnectedError);
+    assert.deepEqual([calls.uploads.length, calls.fallbackPut.length], [0, 0]);
   });
 
-  it("falls back and flags needs_reconnect when Google revoked the grant", async () => {
+  it("asks for a new connection when Google revoked the grant", async () => {
     const { storage, calls } = setup({ uploadError: new Error("invalid_grant") });
-    const url = await storage.put("couples/c1/assets/a.jpg", Buffer.from("x"), "image/jpeg");
-    assert.match(url, /\/uploads\//);
-    assert.deepEqual(calls.flagged, ["c1"]);
+    await assert.rejects(storage.put(KEY, BODY, "image/jpeg"), DriveNotConnectedError);
+    assert.deepEqual([calls.flagged, calls.fallbackPut.length], [["c1"], 0]);
   });
 
-  it("falls back without flagging on other Drive errors", async () => {
+  it("reports any other Drive error without flagging or saving elsewhere", async () => {
     const { storage, calls } = setup({ uploadError: new Error("quota") });
-    await storage.put("couples/c1/assets/a.jpg", Buffer.from("x"), "image/jpeg");
-    assert.equal(calls.fallbackPut.length, 1);
-    assert.equal(calls.flagged.length, 0);
+    await assert.rejects(storage.put(KEY, BODY, "image/jpeg"), /quota/);
+    assert.deepEqual([calls.flagged.length, calls.fallbackPut.length], [0, 0]);
   });
 
   it("deletes Drive files by media URL and other files through the default driver", async () => {
@@ -70,13 +70,6 @@ describe("couple storage", () => {
     assert.equal(calls.removed.length, 0);
   });
 
-  it("never treats the reserved id platform as a couple with a Drive", async () => {
-    const { storage, calls } = setup({ coupleId: "platform" });
-    assert.match(await storage.put("couples/platform/assets/a.jpg", Buffer.from("x"), "image/jpeg"), /\/uploads\//);
-    await storage.delete("k", `${API}/media/platform/${FILE}`);
-    assert.deepEqual([calls.uploads.length, calls.removed.length, calls.fallbackDelete.length], [0, 0, 1]);
-  });
-
   it("swallows a missing file and a failing Drive delete", async () => {
     await setup({ removeError: { code: 404 } }).storage.delete("k", `${API}/media/c1/${FILE}`);
     await setup({ removeError: new Error("offline") }).storage.delete("k", `${API}/media/c1/${FILE}`);
@@ -88,7 +81,6 @@ describe("helpers", () => {
     assert.equal(driveFolderFor("couples/c1/assets/a.jpg"), "Mongkolka/assets");
     assert.equal(driveFolderFor("couples/c1/guest-photos/a.jpg"), "Mongkolka/guest-photos");
     assert.equal(driveFolderFor("a.jpg"), "Mongkolka");
-    assert.equal(driveFolderFor("couples/c1/assets/a.jpg", "Mongkolka uploads/c1"), "Mongkolka uploads/c1/assets");
   });
   it("round-trips media urls and rejects junk", () => {
     assert.equal(parseMediaUrl(buildMediaUrl(API, "c1", FILE), "c1"), FILE);

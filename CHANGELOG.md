@@ -2,6 +2,13 @@
 
 Merges to `main` across all projects, newest first. Tags: `[Web]`/`[API]`/`[Admin]`. Format and rules: `Tasks/README.md`.
 
+## 2026-12-24 · [API][Web] feat(storage): photos go only to the couple's own Google Drive
+- Owner: SNLRLONG
+- Task: `Tasks/4-testing/API-uploads-couple-drive-only.md`
+- Branch/PR: `claude/project-thread-m80nau`
+- What changed: a new photo is saved in the couple's Drive or refused; it is no longer kept on the server's disk, where it was lost. Couples are asked to connect Google Drive before they upload; until then guests read that photo sharing is off. The unused option to store photos in the platform's Drive is removed
+- Needs: API (Render) then couple deploy. Couples who have not connected Drive must do so before new uploads. Not checked with a real couple Drive
+
 ## 2026-12-24 · [API] fix(api): safer uploads, RSVPs, limits and file deletes
 - Owner: SNLRLONG
 - Task: `Tasks/4-testing/API-public-safety.md`, `Tasks/4-testing/API-ci-checks.md`
@@ -18,7 +25,7 @@ Merges to `main` across all projects, newest first. Tags: `[Web]`/`[API]`/`[Admi
 
 ## 2026-12-24 · [API] feat(storage): store photos in the platform Google Drive (off)
 - Owner: SNLRLONG
-- Task: `Tasks/4-testing/API-platform-drive-storage.md`
+- Task: `Tasks/5-done/API-platform-drive-storage.md`
 - Branch/PR: `claude/project-thread-m80nau`
 - What changed: new `PHOTO_STORAGE=drive`, because the free Render server deletes its disk after 15 idle minutes
 - Needs: owner decision; see `docs/operations/photo-storage.md`

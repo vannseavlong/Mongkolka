@@ -2,9 +2,8 @@ import { env } from "../../config/env.js";
 import { createLocalStorage } from "./local.driver.js";
 import { createS3Storage } from "./s3.driver.js";
 import { createCoupleStorage } from "../drive/couple-storage.js";
-import { platformDrive } from "../drive/platform-drive.runtime.js";
-import { createPlatformStorage } from "../drive/platform-storage.js";
 import { driveEnabled, driveRuntime } from "../drive/drive.runtime.js";
+import { isOwnKey } from "./own-key.js";
 import type { PhotoStorage } from "./storage.types.js";
 
 export type { PhotoStorage } from "./storage.types.js";
@@ -29,31 +28,39 @@ function build(): PhotoStorage {
 
 let instance: PhotoStorage | undefined;
 
-/** Local disk or S3. Lazily built so a bad S3 config only fails the photo endpoints, not API startup. */
-function baseStorage(): PhotoStorage {
+/** Lazily built so a bad S3 config only fails the photo endpoints, not API startup. */
+export function photoStorage(): PhotoStorage {
   instance ??= build();
   return instance;
 }
 
+/** The key of a stored file is read from a sheet, so a delete must stay inside this couple's own folder. */
+function ownFolderOnly(coupleId: string, storage: PhotoStorage): PhotoStorage {
+  return {
+    put: (key, body, mimeType) => storage.put(key, body, mimeType),
+    async delete(key, url) {
+      if (!isOwnKey(coupleId, key)) {
+        console.error(`[storage] refused to delete a file outside the folder of couple ${coupleId}`);
+        return;
+      }
+      await storage.delete(key, url);
+    },
+  };
+}
+
 /**
- * Storage for one couple's files. A couple with an active Google Drive connection gets their own
- * Drive (files served through /media); everyone else, and any Drive failure, uses the default
- * driver (PHOTO_STORAGE) so an upload is never lost. With PHOTO_STORAGE=drive that is the platform's
- * own Drive, which itself falls back to local disk. Keys passed in must start with `couples/<coupleId>/`.
+ * Storage for one couple's files. Where Drive is set up (DRIVE_TOKEN_KEY), every new file goes to the couple's own
+ * Google Drive and is refused with DriveNotConnectedError until they connect one: never to the platform's Drive or
+ * the server's disk. The PHOTO_STORAGE driver then only deletes older files. Without Drive (local development) it
+ * takes everything. Keys passed in must start with `couples/<coupleId>/`.
  */
 export function storageFor(coupleId: string): PhotoStorage {
-  const fallback = createPlatformStorage({
-    coupleId,
-    inner: baseStorage(),
-    drive: platformDrive(),
-    writeToDrive: env.PHOTO_STORAGE === "drive",
-    publicApiUrl: env.PUBLIC_API_URL,
-  });
-  if (!driveEnabled()) return fallback;
+  const older = ownFolderOnly(coupleId, photoStorage());
+  if (!driveEnabled()) return older;
   const drive = driveRuntime();
   return createCoupleStorage({
     coupleId,
-    fallback,
+    older,
     drive: drive.gateway,
     isConnected: drive.isConnected,
     markNeedsReconnect: drive.markNeedsReconnect,

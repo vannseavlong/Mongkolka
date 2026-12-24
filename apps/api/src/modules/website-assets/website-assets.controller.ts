@@ -24,7 +24,11 @@ export const WebsiteAssetsController = {
     const file = req.uploadedFile!;
     const result = await WebsiteAssetsService.upload(tenant(req), { body: file.buffer, mimeType: file.mimeType });
     if (!result.ok) {
-      res.status(result.status).json({ error: result.error });
+      // 424, not 403 or 409: the portal reads those as "signed out of help" and "library full".
+      res.status(result.status).json({
+        error: result.error === "drive_not_connected" ? "Connect your Google Drive on the Storage page first. Your photos are saved there." : result.error,
+        code: result.error,
+      });
       return;
     }
     res.status(201).json({ asset: result.asset });

@@ -175,9 +175,8 @@ customizer.
 
 ## 8. Known risks and unverified work
 
-- **Uploads on Render use local disk** (`PHOTO_STORAGE=local`), so they are likely
-  lost on restart or redeploy. The S3/R2 driver is untested. Task:
-  `Tasks/2-todo/API-render-hardening.md`.
+- **Uploads need the couple's own Google Drive.** Until a couple connects it, new
+  photos are refused. See `docs/operations/photo-storage.md`.
 - CORS is open to all origins (same task).
 - The free API sleeps when idle; the first request after that is slow.
 - A help-session editor link opened in a new tab may pick up another couple login

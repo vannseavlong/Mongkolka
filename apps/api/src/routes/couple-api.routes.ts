@@ -13,6 +13,7 @@ import { coupleWebsiteRouter } from "../modules/couple-website/couple-website.ro
 import { coupleDriveCallbackRouter, coupleDriveRouter } from "../modules/couple-drive/couple-drive.routes.js";
 import { websiteAssetsRouter } from "../modules/website-assets/website-assets.routes.js";
 import { coupleAssistRouter } from "../modules/assist/assist.routes.js";
+import { coupleServiceRequestsRouter } from "../modules/service-requests/service-requests.routes.js";
 
 export const coupleApiRouter = Router();
 
@@ -32,3 +33,4 @@ coupleApiRouter.use(coupleDriveRouter);
 coupleApiRouter.use(coupleGuestPhotosRouter);
 coupleApiRouter.use(coupleGuestWishesRouter);
 coupleApiRouter.use(coupleAssistRouter);
+coupleApiRouter.use(coupleServiceRequestsRouter);

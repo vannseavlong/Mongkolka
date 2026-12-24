@@ -79,6 +79,9 @@ const CLOSED_TO_ADMINS = new Set([
   "POST /assist",
   "POST /assist/cancel",
   "POST /assist/revoke",
+  "POST /service-requests",
+  "POST /service-requests/:requestId/accept",
+  "POST /service-requests/:requestId/decline",
 ]);
 
 describe("couple API route inventory", () => {

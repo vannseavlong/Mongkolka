@@ -38,7 +38,14 @@ export interface PublicDriveStatus {
 }
 export type ConnectError = "invalid_state" | "no_refresh_token" | "scope_missing" | "exchange_failed";
 
-export const DRIVE_SCOPES = ["https://www.googleapis.com/auth/drive.file", "openid", "email"];
+// drive.file stays first (uploads, and the scope check below). drive.readonly lets this OAuth client
+// read photos uploaded under the previous client, which drive.file alone cannot see.
+export const DRIVE_SCOPES = [
+  "https://www.googleapis.com/auth/drive.file",
+  "https://www.googleapis.com/auth/drive.readonly",
+  "openid",
+  "email",
+];
 
 export function createCoupleDriveCore(deps: CoupleDriveDeps) {
   const { model, box, oauth } = deps;

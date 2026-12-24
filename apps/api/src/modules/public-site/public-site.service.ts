@@ -1,16 +1,11 @@
 import { publicMediaUrls, toPublicUrl } from "../../utils/media-url.js";
-import { randomUUID } from "node:crypto";
 import { PublicSiteModel } from "./public-site.model.js";
 import { TtlCache } from "../../utils/ttl-cache.js";
 import { inviteNames } from "../../utils/invite-code.js";
 import { PublicSiteCache, type CachedSite } from "./public-site.cache.js";
+import { createRsvpCore, type RsvpSubmissionInput } from "./rsvp.core.js";
 
-export interface RsvpSubmissionInput {
-  name: string;
-  attending: boolean;
-  plusOne: boolean;
-  message?: string;
-}
+const saveRsvp = createRsvpCore(PublicSiteModel);
 
 // Custom-domain lookups are public and unauthenticated, so they are cached (hits briefly, misses
 // shorter) to keep a scanner from turning into one Sheets read per request. The short hit TTL is
@@ -125,25 +120,7 @@ export const PublicSiteService = {
     const entry = await PublicSiteCache.getOrLoad(slug, () => loadSite(slug));
     if (!entry.site || !entry.actorSheetId) return false;
 
-    const actorSheetId = entry.actorSheetId;
-    const status = input.attending ? "confirmed" : "declined";
-    const data = {
-      status,
-      plus_one: input.plusOne,
-      notes: input.message || undefined,
-      confirmed_date: new Date().toISOString(),
-    };
-
-    const existing = await PublicSiteModel.findGuestByName(actorSheetId, input.name);
-    if (existing) {
-      await PublicSiteModel.updateGuest(actorSheetId, existing.guest_id as string, data);
-    } else {
-      await PublicSiteModel.createGuest(actorSheetId, {
-        guest_id: randomUUID(),
-        name: input.name,
-        ...data,
-      });
-    }
+    await saveRsvp(entry.actorSheetId, input);
     return true;
   },
 };

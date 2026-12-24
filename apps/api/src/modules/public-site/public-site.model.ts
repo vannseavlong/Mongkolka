@@ -23,8 +23,8 @@ export const PublicSiteModel = {
     return adminContext().table("site_templates").findOne({ where: { template_id: templateId } });
   },
 
-  findGuestByName(actorSheetId: string, name: string) {
-    return coupleContext(actorSheetId).table("guests").findOne({ where: { name } });
+  listGuests(actorSheetId: string) {
+    return coupleContext(actorSheetId).table("guests").findMany();
   },
 
   findGuestByInviteCode(actorSheetId: string, code: string) {

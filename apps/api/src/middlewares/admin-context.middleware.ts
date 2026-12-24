@@ -20,3 +20,19 @@ export async function requireActiveAdmin(req: AuthedRequest, res: Response, next
   }
   next();
 }
+
+/** Deleted, demoted or deactivated. Pending and blank are not: password sign-in accepts them, and this must not lock those admins out. */
+export function isAdminRemoved(user: Record<string, unknown> | null | undefined): boolean {
+  return !user || user.role !== "admin" || user.status === "inactive";
+}
+
+/** For every admin route: an admin removed after signing in loses access now, not when the token expires. */
+export async function refuseRemovedAdmin(req: AuthedRequest, res: Response, next: NextFunction) {
+  const userId = req.user?.user_id as string | undefined;
+  const user = userId ? await adminContext().table("users").findOne({ where: { user_id: userId } }) : null;
+  if (isAdminRemoved(user)) {
+    res.status(403).json({ error: "Admin account is not active" });
+    return;
+  }
+  next();
+}

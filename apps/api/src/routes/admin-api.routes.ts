@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { refuseRemovedAdmin } from "../middlewares/admin-context.middleware.js";
 import { requireAuth, requireRole } from "../middlewares/auth.middleware.js";
 import { overviewRouter } from "../modules/overview/overview.routes.js";
 import { usersRouter } from "../modules/users/users.routes.js";
@@ -16,7 +17,7 @@ import { adminServiceRequestsRouter } from "../modules/service-requests/service-
 
 export const adminApiRouter = Router();
 
-adminApiRouter.use(requireAuth(), requireRole("admin"));
+adminApiRouter.use(requireAuth(), requireRole("admin"), refuseRemovedAdmin);
 
 adminApiRouter.use(overviewRouter);
 adminApiRouter.use(usersRouter);

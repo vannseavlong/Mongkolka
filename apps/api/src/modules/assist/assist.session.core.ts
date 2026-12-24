@@ -60,10 +60,10 @@ const READ = ["GET", "HEAD"] as const;
 
 /**
  * What an assisted token may reach, by the first path segment under /couple/api. An allow-list on purpose: a route
- * added later is refused until someone decides an admin may use it. People and Drive settings and the help
- * request itself are read-only (an admin must not invite or remove people, connect or drop the couple's Google
- * Drive, or end or file requests as the couple). No password, email or account routes exist for the couple today;
- * none are listed, so any added later are refused as well.
+ * added later is refused until someone decides an admin may use it. People and Drive settings, the help request
+ * itself and paid service requests are read-only (an admin must not invite or remove people, connect or drop the
+ * couple's Google Drive, end or file requests as the couple, or answer a price for them). No password, email or
+ * account routes exist for the couple today; none are listed, so any added later are refused as well.
  */
 const POLICY: Record<string, typeof ANY | readonly string[]> = {
   profile: ANY,
@@ -81,6 +81,7 @@ const POLICY: Record<string, typeof ANY | readonly string[]> = {
   members: READ,
   drive: READ,
   assist: READ,
+  "service-requests": READ,
 };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-/;

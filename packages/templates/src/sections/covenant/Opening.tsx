@@ -24,7 +24,7 @@ const at = (start: number, ms: number): Vars => ({ "--at": `${start}ms`, "--ms":
 /**
  * Covenant cover. Without a tap it plays by itself: a gold frame draws around the page, the Khmer blessing
  * is written, the couple's names arrive from either side, then the guest is addressed ("សូមគោរពអញ្ចើញ <name>",
- * the name read from the invitation link, shown exactly as set; "អស់លោក​លោកស្រី" when there is none). The open button appears at the end; it cannot be skipped.
+ * the name read from the invitation link, shown exactly as set; "អស់លោកលោកស្រី" when there is none). The open button appears at the end; it cannot be skipped.
  * A tap fades the card out and hands over to the hero. Reduced motion shows everything at once.
  */
 export function CovenantOpening({ couple, theme, guestGreeting, content, onOpen }: OpeningProps) {

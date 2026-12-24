@@ -1,5 +1,7 @@
 import { Router } from "express";
 import { driveEnabled, driveRuntime } from "../../services/drive/drive.runtime.js";
+import { platformDrive } from "../../services/drive/platform-drive.runtime.js";
+import { clientIp } from "../../utils/client-ip.js";
 import { RateLimiter } from "../../utils/rate-limit.js";
 import { createMediaCore } from "./media.core.js";
 
@@ -10,13 +12,15 @@ const limiter = new RateLimiter(60_000);
 const PER_IP_PER_MINUTE = 600;
 
 mediaRouter.get("/:coupleId/:fileId", async (req, res) => {
-  if (!driveEnabled()) return void res.status(404).end();
-  if (!limiter.hit(req.ip ?? "unknown", PER_IP_PER_MINUTE)) return void res.status(429).end();
+  if (!limiter.hit(clientIp(req), PER_IP_PER_MINUTE)) return void res.status(429).end();
 
-  const rt = driveRuntime();
+  const rt = driveEnabled() ? driveRuntime() : null;
   let result;
   try {
-    result = await createMediaCore({ drive: rt.gateway, isConnected: rt.isConnected })(
+    result = await createMediaCore({
+      couples: rt && { drive: rt.gateway, isConnected: rt.isConnected },
+      platform: platformDrive(),
+    })(
       req.params.coupleId as string,
       req.params.fileId as string,
       req.headers["if-none-match"],
@@ -36,5 +40,8 @@ mediaRouter.get("/:coupleId/:fileId", async (req, res) => {
   });
   if (result.status === 304) return void res.status(304).end();
   res.set({ "Content-Type": result.mimeType, ...(result.size ? { "Content-Length": String(result.size) } : {}) });
-  result.stream.on("error", () => res.destroy()).pipe(res);
+  const { stream } = result;
+  // A visitor who leaves early must not keep the download from Google open.
+  res.on("close", () => stream.destroy());
+  stream.on("error", () => res.destroy()).pipe(res);
 });

@@ -32,6 +32,7 @@ export const CoupleMembersController = {
       const removed = await CoupleMembersService.remove(
         req.coupleId as string,
         req.params.memberId as string,
+        req.memberRole,
       );
       if (!removed) {
         res.status(404).json({ error: "Member not found" });

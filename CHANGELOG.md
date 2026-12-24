@@ -2,6 +2,34 @@
 
 Merges to `main` across all projects, newest first. Tags: `[Web]`/`[API]`/`[Admin]`. Format and rules: `Tasks/README.md`.
 
+## 2026-12-24 · [API] fix(api): safer uploads, RSVPs, limits and file deletes
+- Owner: SNLRLONG
+- Task: `Tasks/4-testing/API-public-safety.md`, `Tasks/4-testing/API-ci-checks.md`
+- Branch/PR: `claude/project-thread-m80nau`
+- What changed: a too-large upload answers 413 instead of stopping the whole API; an RSVP keeps the couple's private notes and adds one `RSVP: ` line; limits count the real visitor on Render; the contact form is limited; removed admins and suspended couples are refused at once; a couple can delete only their own stored files; guest photos stop at 1 GB per couple. Lint, tests and builds now run on every pull request
+- Needs: API only (Render deploys from `main`). Not checked on the live server: the real visitor address header
+
+## 2026-12-24 · [API][Admin][Web] feat(services): custom design and custom domain requests with a quote
+- Owner: SNLRLONG
+- Task: `Tasks/4-testing/API-service-requests.md`, `Tasks/4-testing/Admin-service-requests.md`, `Tasks/4-testing/Web-couple-service-requests.md`
+- Branch/PR: `claude/project-thread-m80nau`
+- What changed: couples ask under Custom services, admins quote, track and close under Custom requests; no payment, nothing starts before the couple accepts
+- Needs: `npx lsdb sync --table service_requests` from `apps/api`, then couple and admin deploys. Until the sync the pages say the service is not open yet
+
+## 2026-12-24 · [API] feat(storage): store photos in the platform Google Drive (off)
+- Owner: SNLRLONG
+- Task: `Tasks/4-testing/API-platform-drive-storage.md`
+- Branch/PR: `claude/project-thread-m80nau`
+- What changed: new `PHOTO_STORAGE=drive`, because the free Render server deletes its disk after 15 idle minutes
+- Needs: owner decision; see `docs/operations/photo-storage.md`
+
+## 2026-12-24 · [Web] feat(web): honest landing page, pricing page, guest list download, no borrowed wording
+- Owner: SNLRLONG
+- Task: `Tasks/4-testing/Web-honest-landing.md`, `Tasks/4-testing/Web-guest-export.md`
+- Branch/PR: `claude/project-thread-m80nau`
+- What changed: invented reviews, ratings, counts and contact details are gone; new `/pricing`; couples download their guest list as CSV; the "Christian faith, no alcohol" note, the alcohol line under the letters and the cross on the wishes page show only on the Covenant template; a new site on a template without its own section list starts with only the sections that template has a design for; builder header and wishes fit on a phone
+- Needs: couple deploy first, then web (`/pricing` links to the couple app). Couples on Ink & Gold, Khmer Kbach, Botanical Romance or Modern Minimal may still have the borrowed cover and map sections on: check with them
+
 ## 2026-12-15 · [Web] feat(web): wedding site loader while the API wakes up
 - Owner: SNLRLONG
 - Task: `Tasks/4-testing/Web-wedding-site-loader.md`

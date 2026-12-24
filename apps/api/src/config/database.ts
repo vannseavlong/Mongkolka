@@ -20,6 +20,7 @@ import platformSettingsSchema from "../../schemas/admin/platform_settings.js";
 import coupleDriveConnectionsSchema from "../../schemas/admin/couple_drive_connections.js";
 import assistRequestsSchema from "../../schemas/admin/assist_requests.js";
 import assistLogSchema from "../../schemas/admin/assist_log.js";
+import serviceRequestsSchema from "../../schemas/admin/service_requests.js";
 
 import coupleProfileSchema from "../../schemas/couple/profile.js";
 import websiteSectionsSchema from "../../schemas/couple/website_sections.js";
@@ -41,6 +42,15 @@ function loadTokens(): unknown {
   return JSON.parse(fs.readFileSync(tokenFile, "utf-8"));
 }
 
+const adminTokens = loadTokens();
+
+/** The platform account's refresh token, for reading its Drive files (see services/drive/platform-drive.runtime.ts). */
+export function adminRefreshToken(): string {
+  const token = (adminTokens as { refresh_token?: unknown } | undefined)?.refresh_token;
+  if (typeof token !== "string" || !token) throw new Error("No admin Google refresh token (see LSDB_TOKENS_FILE)");
+  return token;
+}
+
 // The Drive token store needs the couple_drive_connections model, which needs this file, so it is
 // registered after startup by services/drive/drive.runtime.ts. Until then (and for every id that
 // is not a drive: actor) it answers null, which is lsdb's pre-existing behaviour.
@@ -56,7 +66,7 @@ export const adapter = createSheetAdapter({
     clientSecret: env.GOOGLE_CLIENT_SECRET,
     redirectUri: env.GOOGLE_REDIRECT_URI,
   },
-  tokens: loadTokens(),
+  tokens: adminTokens,
   onSchemaMismatch: "warn",
   // Default is 2s; every authenticated request re-resolves its actor via 2-3
   // reads of the same admin tables (users/couples/couple_members/vendors),
@@ -93,6 +103,7 @@ adapter.registerSchemas([
   coupleDriveConnectionsSchema,
   assistRequestsSchema,
   assistLogSchema,
+  serviceRequestsSchema,
   coupleProfileSchema,
   websiteSectionsSchema,
   guestsSchema,

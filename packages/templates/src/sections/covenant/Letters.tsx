@@ -6,6 +6,7 @@ import { useLanguage } from "../../i18n";
 import { KHMER_BODY_FONT, MOUL_FONT } from "../../chrome/fonts";
 import { goldStops, withAlpha } from "../../chrome/gold";
 import { LetterFrame } from "./letter-frame";
+import { useSkin } from "../khmer/skin-context";
 import { CrossDivider } from "./ornaments";
 import { Blossom, Cross } from "./cross";
 import { COVENANT_CSS } from "./covenant-styles";
@@ -61,7 +62,8 @@ function Signature({ couple, theme }: { couple: CoupleInfo; theme: Theme }) {
 
 function useLetters(content?: LettersContent) {
   const { t, language } = useLanguage();
-  const view = letterView(content, language, t("covenant.letters.defaultThanks"), t("covenant.letters.defaultApology"), t("covenant.letters.defaultNote"));
+  const skin = useSkin();
+  const view = letterView(content, language, t("covenant.letters.defaultThanks"), t("covenant.letters.defaultApology"), skin === "covenant" ? t("covenant.letters.defaultNote") : "");
   return { t, view, heading: t("covenant.letters.heading"), apologyHeading: t("covenant.letters.apologyHeading") };
 }
 

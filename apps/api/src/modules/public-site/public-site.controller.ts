@@ -1,12 +1,17 @@
 import type { Request, Response } from "express";
+import { clientIp } from "../../utils/client-ip.js";
 import { isInviteCode } from "../../utils/invite-code.js";
 import { RateLimiter } from "../../utils/rate-limit.js";
 import { PublicSiteService } from "./public-site.service.js";
+import { parseRsvp } from "./rsvp.core.js";
 
 // Per slug+IP. Generous enough for a family sharing one phone/Wi-Fi, tight enough that a
 // script can't flood a couple's guest list or burn their Sheets write quota.
 const RSVP_PER_IP_PER_HOUR = 20;
 const rsvpLimiter = new RateLimiter(60 * 60 * 1000);
+// Per IP first: made-up slugs would otherwise fill the limiter above, and a full limiter forgets everyone.
+const RSVP_TRIES_PER_IP_PER_MINUTE = 60;
+const rsvpTryLimiter = new RateLimiter(60 * 1000);
 // Domain lookups: a browser asks once per page load on a custom domain.
 const DOMAIN_LOOKUPS_PER_IP_PER_MINUTE = 60;
 const domainLimiter = new RateLimiter(60 * 1000);
@@ -27,7 +32,7 @@ export const PublicSiteController = {
   },
 
   async byDomain(req: Request, res: Response) {
-    if (!domainLimiter.hit(req.ip ?? "unknown", DOMAIN_LOOKUPS_PER_IP_PER_MINUTE)) {
+    if (!domainLimiter.hit(clientIp(req), DOMAIN_LOOKUPS_PER_IP_PER_MINUTE)) {
       res.status(429).json({ error: "rate_limited" });
       return;
     }
@@ -46,7 +51,7 @@ export const PublicSiteController = {
   },
 
   async guestByCode(req: Request, res: Response) {
-    if (!guestLimiter.hit(req.ip ?? "unknown", GUEST_LOOKUPS_PER_IP_PER_MINUTE)) {
+    if (!guestLimiter.hit(clientIp(req), GUEST_LOOKUPS_PER_IP_PER_MINUTE)) {
       res.status(429).json({ error: "rate_limited" });
       return;
     }
@@ -61,21 +66,17 @@ export const PublicSiteController = {
   },
 
   async submitRsvp(req: Request, res: Response) {
-    if (!rsvpLimiter.hit(`${req.params.slug}:${req.ip}`, RSVP_PER_IP_PER_HOUR)) {
+    const ip = clientIp(req);
+    if (!rsvpTryLimiter.hit(ip, RSVP_TRIES_PER_IP_PER_MINUTE) || !rsvpLimiter.hit(`${req.params.slug}:${ip}`, RSVP_PER_IP_PER_HOUR)) {
       res.status(429).json({ error: "rate_limited" });
       return;
     }
-    const { name, attending, plusOne, message } = req.body ?? {};
-    if (typeof name !== "string" || !name.trim() || typeof attending !== "boolean") {
-      res.status(400).json({ error: "name and attending are required" });
+    const parsed = parseRsvp(req.body);
+    if (!parsed.ok) {
+      res.status(400).json({ error: parsed.error });
       return;
     }
-    const ok = await PublicSiteService.submitRsvp(req.params.slug as string, {
-      name,
-      attending,
-      plusOne: Boolean(plusOne),
-      message: typeof message === "string" ? message : undefined,
-    });
+    const ok = await PublicSiteService.submitRsvp(req.params.slug as string, parsed.input);
     if (!ok) {
       res.status(404).json({ error: "Site not found" });
       return;

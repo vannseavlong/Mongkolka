@@ -444,6 +444,12 @@ describe("assisted traffic limit", () => {
 
 describe("token round trip with the real JWT library", () => {
   const SECRET = "test-secret";
+  // The library stamps tokens with the real time, so this suite's requests are dated from now, not from T0.
+  const liveWorld = () => {
+    const w = world();
+    w.requests[0]!.expires_at = new Date(Date.now() + 7 * DAY).toISOString();
+    return w;
+  };
   const real = (w: World) => createAssistSessionService({ model: modelOf(w), sign: (payload, ttl) => jwt.sign(payload, SECRET, { expiresIn: ttl }) });
 
   it("expires when the request does: a 10 minute request gives a token that is dead after 10 minutes", async () => {
@@ -457,7 +463,7 @@ describe("token round trip with the real JWT library", () => {
   });
 
   it("carries only what is needed: the acting user, the role and the claim", async () => {
-    const r = await real(world()).openSession("a1", "r1", new Date());
+    const r = await real(liveWorld()).openSession("a1", "r1", new Date());
     assert.ok(r.ok);
     const p = jwt.decode(r.value.token) as Record<string, unknown>;
     assert.deepEqual(Object.keys(p).sort(), ["assist", "email", "exp", "iat", "role", "status", "user_id"]);
@@ -466,7 +472,7 @@ describe("token round trip with the real JWT library", () => {
   });
 
   it("is not accepted under another secret", async () => {
-    const r = await real(world()).openSession("a1", "r1", new Date());
+    const r = await real(liveWorld()).openSession("a1", "r1", new Date());
     assert.ok(r.ok);
     assert.throws(() => jwt.verify(r.value.token, "other-secret"), /invalid signature/);
   });

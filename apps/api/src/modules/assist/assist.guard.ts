@@ -1,4 +1,5 @@
 import type { NextFunction, Request, Response } from "express";
+import { clientIp } from "../../utils/client-ip.js";
 import { RateLimiter } from "../../utils/rate-limit.js";
 
 /**
@@ -21,7 +22,7 @@ export const ASSIST_CALLS_PER_MINUTE = 30;
 export function createAssistRateLimit(limit = ASSIST_CALLS_PER_MINUTE, windowMs = 60_000) {
   const limiter = new RateLimiter(windowMs);
   return (req: Request & { user?: Record<string, unknown> }, res: Response, next: NextFunction) => {
-    const key = String(req.user?.user_id ?? req.ip ?? "anonymous");
+    const key = String(req.user?.user_id ?? clientIp(req));
     if (!limiter.hit(key, limit)) {
       res.status(429).json({ error: "Too many requests. Slow down." });
       return;

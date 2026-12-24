@@ -14,7 +14,7 @@ export function Story() {
             className="aspect-[5/4] w-full rounded-3xl object-cover shadow-xl"
           />
           <div className="absolute -right-2 -bottom-5 max-w-[14rem] rounded-2xl border bg-card p-4 shadow-lg sm:-right-6">
-            <p className="font-display text-lg leading-snug italic">&ldquo;Joyful, not overwhelming.&rdquo;</p>
+            <p className="font-display text-lg leading-snug italic">Joyful, not overwhelming.</p>
           </div>
         </Reveal>
 

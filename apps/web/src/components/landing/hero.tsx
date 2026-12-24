@@ -1,7 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
-import { ArrowRight, Heart, Sparkles, Star } from "lucide-react";
+import { ArrowRight, Heart, Sparkles } from "lucide-react";
 import { Button } from "@mongkolka/ui/button";
 import { ImageWithFallback } from "@mongkolka/ui/figma/ImageWithFallback";
 import { COUPLE_URL, VENDOR_URL } from "@/lib/app-urls";
@@ -36,7 +37,7 @@ export function Hero() {
           </motion.h1>
 
           <motion.p {...rise(0.16)} className="mx-auto mb-9 max-w-xl text-base text-muted-foreground sm:text-lg lg:mx-0">
-            Guests, budget, checklist and a fully customisable wedding website, all in one place for couples in
+            Guests, budget, checklist and a wedding website you can customise, all in one place for couples in
             Cambodia.
           </motion.p>
 
@@ -55,26 +56,12 @@ export function Hero() {
             </Button>
           </motion.div>
 
-          <motion.div {...rise(0.32)} className="mt-8 flex items-center justify-center gap-3 lg:justify-start">
-            <div className="flex -space-x-2">
-              {[IMAGES.heroSide, IMAGES.heroRings, IMAGES.photography].map((id) => (
-                <ImageWithFallback
-                  key={id}
-                  src={photo(id, 120)}
-                  alt=""
-                  className="size-9 rounded-full border-2 border-background object-cover"
-                />
-              ))}
-            </div>
-            <div className="text-left text-sm">
-              <div className="flex gap-0.5">
-                {Array.from({ length: 5 }).map((_, i) => (
-                  <Star key={i} className="size-3.5 fill-brand-gold text-brand-gold" />
-                ))}
-              </div>
-              <span className="text-muted-foreground">Loved by couples across Cambodia</span>
-            </div>
-          </motion.div>
+          <motion.p {...rise(0.32)} className="mt-6 text-sm text-muted-foreground">
+            The standard website is free. Custom designs and domains are quoted separately.{" "}
+            <Link href="/pricing" className="font-medium whitespace-nowrap text-primary underline underline-offset-4">
+              See what&apos;s free
+            </Link>
+          </motion.p>
         </div>
 
         <motion.div
@@ -113,8 +100,8 @@ export function Hero() {
                 <Heart className="size-5 text-primary" />
               </div>
               <div>
-                <div className="text-sm font-medium">RSVP received</div>
-                <div className="text-xs text-muted-foreground">Sokha + 2 guests</div>
+                <div className="text-sm font-medium">RSVP online</div>
+                <div className="text-xs text-muted-foreground">Replies join your guest list</div>
               </div>
             </div>
           </motion.div>

@@ -5,8 +5,10 @@ import { CoupleWebsiteModel } from "./couple-website.model.js";
 import { PublicSiteCache } from "../public-site/public-site.cache.js";
 import {
   SECTION_KEYS,
+  isOnByDefault,
   layoutFromDefaults,
   parseDefaultSections,
+  type SectionKey,
 } from "../../utils/section-keys.js";
 import { validateSectionContent } from "../../utils/section-content.js";
 import { publicMediaUrls, storeMediaUrls } from "../../utils/media-url.js";
@@ -219,15 +221,15 @@ export const CoupleWebsiteService = {
           enabled: target.enabled,
         }));
       } else {
-        // No template layout: today's behavior (appended, enabled). With a layout but an
+        // No template layout: appended, on where the template has a design for it (isOnByDefault). With a layout but an
         // existing partial set under keep_content: appended disabled, like listSections().
-        const layoutOrder = layout ? [...layout.keys()] : [...SECTION_KEYS];
+        const layoutOrder: readonly SectionKey[] = layout ? ([...layout.keys()] as SectionKey[]) : SECTION_KEYS;
         rows = layoutOrder
           .filter((key) => !existingKeys.has(key))
           .map((key, offset) => ({
             section_key: key,
             display_order: nextOrderStart + offset,
-            enabled: !layout,
+            enabled: !layout && isOnByDefault(key, template?.default_components),
           }));
       }
       await CoupleWebsiteModel.createSections(

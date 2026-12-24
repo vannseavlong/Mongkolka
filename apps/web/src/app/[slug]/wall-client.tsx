@@ -8,6 +8,7 @@ import {
   LanguageProvider,
   LanguageToggle,
   resolveInitialLanguage,
+  skinFromComponents,
   resolveTheme,
   SiteFonts,
   type GuestbookData,
@@ -76,6 +77,7 @@ export function WallClient({ page }: { page: "wishes" | "photos" }) {
           status={wall.status}
           backHref={backHref}
           guestName={guest}
+          skin={skinFromComponents(data.template.default_components)}
         />
       </SiteFonts>
     </LanguageProvider>

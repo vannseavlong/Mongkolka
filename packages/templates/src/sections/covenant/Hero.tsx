@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState, type CSSProperties } from "react";
-import { useReducedMotion } from "motion/react";
 import type { CoupleInfo, HeroContent, Theme } from "../../types";
 import { useLanguage } from "../../i18n";
 import { formatWeddingDate } from "../../format";
@@ -30,7 +29,6 @@ export interface CovenantHeroProps {
  */
 export function CovenantHero({ couple, theme, content }: CovenantHeroProps) {
   const { t, language } = useLanguage();
-  const reduce = useReducedMotion() ?? false;
   const p = covenantPalette(theme);
   const photo = usablePhoto(content?.coverPhotoUrl);
   const [phase, setPhase] = useState<HeroPhase>(() => nextHeroPhase(photo, "mount"));

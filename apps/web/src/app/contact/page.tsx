@@ -1,30 +1,30 @@
-import { Clock, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { Heart, Mail, Store, Tag } from "lucide-react";
 import { Card, CardContent } from "@mongkolka/ui/card";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { ContactForm } from "@/components/contact-form";
+import { COUPLE_URL, VENDOR_URL } from "@/lib/app-urls";
 
-const CONTACT_INFO = [
-  { icon: Mail, label: "Email", value: "hello@mongkolka.com" },
-  { icon: Phone, label: "Phone", value: "+855 12 345 678" },
-  { icon: MapPin, label: "Address", value: "Phnom Penh, Cambodia" },
-  { icon: Clock, label: "Business Hours", value: "Mon - Fri: 9:00 AM - 6:00 PM" },
+const HELPFUL_LINKS = [
+  { icon: Tag, text: "Wondering what is free and what costs extra?", label: "See pricing", href: "/pricing" },
+  { icon: Heart, text: "Planning your own wedding?", label: "Open the couple portal", href: COUPLE_URL },
+  { icon: Store, text: "Running a wedding business?", label: "Open the vendor portal", href: VENDOR_URL },
 ];
 
 const FAQS = [
   {
     question: "How do I register as a couple?",
     answer:
-      "Click \"Start planning\" and sign in with Google — your account and wedding workspace are created automatically. If you're planning together, you can invite your partner to the same account afterward.",
+      "Click \"Start planning\" and sign up with Google or your email. We review each new account before it opens. Once yours is approved, you can invite your partner to plan with you.",
   },
   {
     question: "Is it free to list as a vendor?",
     answer:
-      "Yes. Click \"For vendors\" and sign in with Google to submit your business. An admin reviews and approves new vendors before they appear in the marketplace.",
+      "Yes. Click \"For vendors\" and sign up to submit your business. We review and approve new vendors before they appear in the marketplace.",
   },
   {
     question: "Is the platform available in Khmer?",
-    answer: "Yes — wedding websites support both English and Khmer, with a language toggle for your guests.",
+    answer: "Wedding websites are: guests can switch between Khmer and English. The planning portal itself is in English.",
   },
   {
     question: "How do I reach a vendor I find in the marketplace?",
@@ -54,15 +54,20 @@ export default function ContactPage() {
           <div className="flex flex-col gap-6">
             <Card>
               <CardContent className="flex flex-col gap-5 pt-6">
-                <h2 className="font-medium text-primary">Contact Information</h2>
-                {CONTACT_INFO.map((item) => (
-                  <div key={item.label} className="flex items-start gap-3">
+                <h2 className="font-medium text-primary">Before You Write</h2>
+                {HELPFUL_LINKS.map((item) => (
+                  <div key={item.href} className="flex items-start gap-3">
                     <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted">
                       <item.icon className="size-4 text-primary" />
                     </div>
-                    <div>
-                      <div className="text-xs text-muted-foreground">{item.label}</div>
-                      <div className="text-sm">{item.value}</div>
+                    <div className="flex flex-col gap-1">
+                      <p className="text-sm">{item.text}</p>
+                      <a
+                        href={item.href}
+                        className="inline-flex min-h-11 items-center text-sm font-medium text-primary underline underline-offset-4"
+                      >
+                        {item.label}
+                      </a>
                     </div>
                   </div>
                 ))}
@@ -70,10 +75,10 @@ export default function ContactPage() {
             </Card>
 
             <div className="flex flex-col gap-2 rounded-xl bg-gradient-to-br from-primary to-accent p-6 text-primary-foreground">
-              <MessageCircle className="size-5" />
-              <h2 className="font-medium">Need Immediate Help?</h2>
+              <Mail className="size-5" />
+              <h2 className="font-medium">How We Reply</h2>
               <p className="text-sm text-primary-foreground/90">
-                Our support team is available via live chat during business hours!
+                This form is the way to reach us. We reply by email, so please check that your address is correct.
               </p>
             </div>
           </div>

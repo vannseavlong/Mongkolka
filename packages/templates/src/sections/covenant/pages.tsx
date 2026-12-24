@@ -7,6 +7,7 @@ import { GuestProvider } from "../../guest-context";
 import { useLanguage } from "../../i18n";
 import { KHMER_BODY_FONT } from "../../chrome/fonts";
 import { withAlpha } from "../../chrome/gold";
+import type { SkinId } from "../skins";
 import { SkinProvider, useSkinOrnaments } from "../khmer/skin-context";
 import { MediaSection } from "../skinned/gallery-section";
 import { PhotoZoom } from "../../photo-zoom";
@@ -26,6 +27,8 @@ interface PageProps {
   backHref: string;
   /** The invited guest's name (`?to=`). */
   guestName?: string;
+  /** The site's template family: every template uses this page, and only Covenant closes it with a cross. */
+  skin?: SkinId | null;
 }
 
 /** The round arrow button, the same as on the all-photos page. */
@@ -134,14 +137,14 @@ function WallBody({ theme, data, status }: Pick<PageProps, "theme" | "data" | "s
 }
 
 /**
- * The guest sub-page of a Covenant site: a back button, one title, then the guest photos and
+ * The guest sub-page of a site: a back button, one title, then the guest photos and
  * wishes together (a part with nothing to show is left out).
  * `/wishes` and `/photos` both open it. Display only: guests send photos and wishes from the invitation page, and the couple's approval rules apply.
  */
 export function CovenantWallPage(props: PageProps) {
   const { t } = useLanguage();
   return (
-    <SkinProvider skin="covenant">
+    <SkinProvider skin={props.skin ?? null}>
       <GuestProvider name={props.guestName}>
         <PhotoZoom theme={props.theme}>
           <PageFrame theme={props.theme} title={t("covenant.wall.title")} backHref={props.backHref}>

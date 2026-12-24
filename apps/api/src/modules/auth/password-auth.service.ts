@@ -34,6 +34,9 @@ export const PasswordAuthService = {
       return { ok: false, error: "invalid_credentials" };
     }
 
+    // Couples and vendors keep signing in while pending or inactive: their portal shows them the account status.
+    if (role === "admin" && user.status === "inactive") return { ok: false, error: "invalid_credentials" };
+
     const token = jwt.sign(user, env.JWT_SECRET, { expiresIn: env.JWT_EXPIRES_IN as jwt.SignOptions["expiresIn"] });
     return { ok: true, token };
   },

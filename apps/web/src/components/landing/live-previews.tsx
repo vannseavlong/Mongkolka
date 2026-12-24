@@ -54,7 +54,7 @@ export function LivePreviews({
             <CardSkeletons count={3} className="grid gap-6 sm:grid-cols-3" />
           ) : templates.length === 0 ? (
             <p className="rounded-3xl border border-dashed border-brand-line py-12 text-center text-muted-foreground">
-              Templates are coming soon.
+              No templates to show right now. Please try again later.
             </p>
           ) : (
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -99,8 +99,8 @@ export function LivePreviews({
           <SectionHeading
             align="left"
             eyebrow="Marketplace"
-            title="Meet trusted wedding vendors"
-            description="Photographers, venues, salons and more. Find the people who will make your day."
+            title="Meet local wedding vendors"
+            description="Browse photographers, salons, hotels, food and decoration. We review vendors before they are listed."
             action={<SeeAll href="/marketplace">Browse the marketplace</SeeAll>}
           />
 
@@ -110,7 +110,7 @@ export function LivePreviews({
             <CardSkeletons count={4} className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4" />
           ) : vendors.length === 0 ? (
             <p className="rounded-3xl border border-dashed border-brand-line py-12 text-center text-muted-foreground">
-              Vendors are joining soon.
+              No vendors to show right now. Please try again later.
             </p>
           ) : (
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">

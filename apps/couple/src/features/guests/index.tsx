@@ -37,7 +37,7 @@ export function Guests() {
       <PageHeader
         title="Guests"
         description={`${confirmed} confirmed of ${guests.length} invited`}
-        actions={<GuestsPrimaryButtons />}
+        actions={<GuestsPrimaryButtons guests={guests} />}
       />
       <Main fluid>
         {(receivedCount > 0 || toConfirm > 0) && (

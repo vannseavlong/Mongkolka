@@ -68,7 +68,8 @@ export function PublishPanel({ settings }: { settings: WebsiteSettings }) {
         {isPublished && url ? (
           <Button asChild>
             <a href={url} target="_blank" rel="noreferrer">
-              <ExternalLink className="size-4" /> View site
+              {/* On a phone the icon alone leaves room for the link itself. */}
+              <ExternalLink className="size-4" /> <span className="max-sm:sr-only">View site</span>
             </a>
           </Button>
         ) : (

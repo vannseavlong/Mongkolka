@@ -90,7 +90,7 @@ export function ContactForm() {
 
       {status === "success" && (
         <p className="rounded-lg bg-muted px-4 py-3 text-sm text-foreground">
-          Thanks — your message has been sent. We&apos;ll get back to you soon.
+          Thanks. Your message has been sent. We&apos;ll reply to the email address you gave.
         </p>
       )}
       {status === "error" && (

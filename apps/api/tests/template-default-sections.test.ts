@@ -133,8 +133,15 @@ describe("first pick with default_sections", () => {
   });
 });
 
-describe("null default_sections keeps today's behavior", () => {
-  it("first pick: SECTION_KEYS order, all enabled", async () => {
+describe("null default_sections", () => {
+  it("first pick: on only where the template has a design, plus the footer", async () => {
+    templates[1]!.default_components = JSON.stringify({ opening: "opening_seal", hero: "hero_folio", rsvp: "rsvp_reply" });
+    await CoupleWebsiteService.selectTemplate("sheet", "plain");
+    const rows = createdSections[0]!;
+    assert.deepEqual(keys(rows), [...SECTION_KEYS]);
+    assert.deepEqual(keys(rows.filter((r) => r.enabled)), ["opening", "hero", "rsvp", "footer"]);
+  });
+  it("first pick of a template without any components: SECTION_KEYS order, all enabled", async () => {
     await CoupleWebsiteService.selectTemplate("sheet", "plain");
     const rows = createdSections[0]!;
     assert.deepEqual(keys(rows), [...SECTION_KEYS]);

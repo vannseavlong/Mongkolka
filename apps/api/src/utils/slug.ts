@@ -57,6 +57,8 @@ export const RESERVED_SLUGS: ReadonlySet<string> = new Set([
   "about",
   "contact",
   "marketplace",
+  "pricing",
+  "services",
   "_next",
   "favicon",
   // Static files Firebase serves before the slug shell (404.html, index.html)

@@ -8,7 +8,7 @@ import { buildMediaUrl, parseMediaUrl } from "./media-url.js";
 const API = "https://api.test";
 const FILE = "1AbCdEfGhIjKlMnOp";
 
-function setup(opts: { connected?: boolean; uploadError?: unknown; removeError?: unknown } = {}) {
+function setup(opts: { coupleId?: string; connected?: boolean; uploadError?: unknown; removeError?: unknown } = {}) {
   const calls = { fallbackPut: [] as string[], fallbackDelete: [] as string[], uploads: [] as unknown[], removed: [] as string[], flagged: [] as string[] };
   const fallback: PhotoStorage = {
     async put(key) { calls.fallbackPut.push(key); return `${API}/uploads/${key}`; },
@@ -19,7 +19,7 @@ function setup(opts: { connected?: boolean; uploadError?: unknown; removeError?:
     async remove(_c: string, id: string) { if (opts.removeError) throw opts.removeError; calls.removed.push(id); },
   } as unknown as DriveGateway;
   const storage = createCoupleStorage({
-    coupleId: "c1", fallback, drive, publicApiUrl: API, log: () => {},
+    coupleId: opts.coupleId ?? "c1", fallback, drive, publicApiUrl: API, log: () => {},
     isConnected: async () => opts.connected ?? true,
     markNeedsReconnect: async (c) => { calls.flagged.push(c); },
   });
@@ -70,6 +70,13 @@ describe("couple storage", () => {
     assert.equal(calls.removed.length, 0);
   });
 
+  it("never treats the reserved id platform as a couple with a Drive", async () => {
+    const { storage, calls } = setup({ coupleId: "platform" });
+    assert.match(await storage.put("couples/platform/assets/a.jpg", Buffer.from("x"), "image/jpeg"), /\/uploads\//);
+    await storage.delete("k", `${API}/media/platform/${FILE}`);
+    assert.deepEqual([calls.uploads.length, calls.removed.length, calls.fallbackDelete.length], [0, 0, 1]);
+  });
+
   it("swallows a missing file and a failing Drive delete", async () => {
     await setup({ removeError: { code: 404 } }).storage.delete("k", `${API}/media/c1/${FILE}`);
     await setup({ removeError: new Error("offline") }).storage.delete("k", `${API}/media/c1/${FILE}`);
@@ -81,6 +88,7 @@ describe("helpers", () => {
     assert.equal(driveFolderFor("couples/c1/assets/a.jpg"), "Mongkolka/assets");
     assert.equal(driveFolderFor("couples/c1/guest-photos/a.jpg"), "Mongkolka/guest-photos");
     assert.equal(driveFolderFor("a.jpg"), "Mongkolka");
+    assert.equal(driveFolderFor("couples/c1/assets/a.jpg", "Mongkolka uploads/c1"), "Mongkolka uploads/c1/assets");
   });
   it("round-trips media urls and rejects junk", () => {
     assert.equal(parseMediaUrl(buildMediaUrl(API, "c1", FILE), "c1"), FILE);

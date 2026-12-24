@@ -59,13 +59,14 @@ export const CoupleMembersService = {
     return { ...member, email };
   },
 
-  async remove(coupleId: string, memberId: string) {
+  async remove(coupleId: string, memberId: string, actorRole: string | undefined) {
     const members = await CoupleMembersModel.findMembers(coupleId);
     if (members.length <= 1) {
       throw new Error("A couple must keep at least one member");
     }
     const target = members.find((m) => m.member_id === memberId);
     if (!target) return null;
+    if (target.member_role === "partner" && actorRole !== "partner") throw new Error("Only a partner can remove a partner");
 
     await CoupleMembersModel.removeMember(memberId);
     return target;

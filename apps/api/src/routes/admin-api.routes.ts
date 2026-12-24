@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { refuseRemovedAdmin } from "../middlewares/admin-context.middleware.js";
 import { requireAuth, requireRole } from "../middlewares/auth.middleware.js";
 import { overviewRouter } from "../modules/overview/overview.routes.js";
 import { usersRouter } from "../modules/users/users.routes.js";
@@ -12,10 +13,11 @@ import { contactMessagesRouter } from "../modules/contact-messages/contact-messa
 import { sectionComponentsRouter } from "../modules/section-components/section-components.routes.js";
 import { platformSettingsRouter } from "../modules/platform-settings/platform-settings.routes.js";
 import { adminAssistRouter } from "../modules/assist/assist.routes.js";
+import { adminServiceRequestsRouter } from "../modules/service-requests/service-requests.routes.js";
 
 export const adminApiRouter = Router();
 
-adminApiRouter.use(requireAuth(), requireRole("admin"));
+adminApiRouter.use(requireAuth(), requireRole("admin"), refuseRemovedAdmin);
 
 adminApiRouter.use(overviewRouter);
 adminApiRouter.use(usersRouter);
@@ -29,3 +31,4 @@ adminApiRouter.use(contactMessagesRouter);
 adminApiRouter.use(sectionComponentsRouter);
 adminApiRouter.use(platformSettingsRouter);
 adminApiRouter.use(adminAssistRouter);
+adminApiRouter.use(adminServiceRequestsRouter);

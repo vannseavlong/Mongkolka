@@ -58,8 +58,10 @@ export function singleFileUpload(field: string, limit: number | (() => number | 
     /** Stop parsing and discard the rest of the body without buffering it. */
     const stopReading = () => {
       req.unpipe(bb);
-      bb.destroy();
       req.resume();
+      // busboy emits `limit` in the middle of its own write and touches the file stream again right after. Destroying
+      // it there clears that stream, and the TypeError that follows is uncaught and stops the whole API.
+      process.nextTick(() => bb.destroy());
     };
     const onAbort = () => finish(() => stopReading());
     req.on("aborted", onAbort);

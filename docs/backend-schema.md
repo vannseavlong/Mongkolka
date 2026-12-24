@@ -133,6 +133,34 @@ Append-only audit trail. Never stores request bodies or tokens.
 | `method`, `path` | string, nullable | Only for `edit`. |
 | `at` | datetime | |
 
+### `service_requests`
+
+A couple's request for custom paid work (a design or a domain), from intake to delivery (plan and API contract:
+`Tasks/_plans/Web-free-platform-2027.md`). Admin sheet, no migration: new table, run `npx lsdb sync --table service_requests`.
+Until then only the `service-requests` routes are affected: they answer 503 `code: "not_ready"`.
+Money is USD with two decimals and is only recorded; the app takes no payment. Rules: `modules/service-requests/service-requests.core.ts`.
+
+| Column | Type | Notes |
+|---|---|---|
+| `request_id` | string, unique | |
+| `couple_id` | string, ref → `couples.couple_id` | At most 3 open and 5 new in 24 hours per couple, enforced by the service. |
+| `requested_by` | string, ref → `users.user_id` | Internal. |
+| `kind` | enum(design, domain) | |
+| `summary` | string | 10 to 2000 characters. |
+| `reference_links` | json | Array of up to 5 `https://` links. |
+| `desired_domain` | string, nullable | Only the wanted name; nothing checks that it can be bought. |
+| `needed_by` | date, nullable | |
+| `status` | enum(received, reviewing, quoted, accepted, in_progress, delivered, closed, declined) | Open means not delivered, closed or declined. An expired quote is **derived** from `quote_valid_until`, never stored. |
+| `requested_at` | datetime (ISO UTC) | |
+| `quote_amount`, `quote_annual_cost` | number, annual nullable | |
+| `quote_scope`, `quote_timeline`, `quote_exclusions` | string, exclusions nullable | |
+| `quote_revisions` | number | Whole number, 0 to 20. |
+| `quote_valid_until` | date | Good to the end of that day in Cambodia (UTC+7). |
+| `quoted_at` | datetime, nullable | New for every saved quote; accepting must name it. Older quotes are not kept. |
+| `decided_at` | datetime, nullable | When the couple accepted, or either side declined. |
+| `closed_reason`, `closed_by` | string, enum(couple, admin), nullable | Set on decline and close. Shown to the couple. |
+| `admin_note`, `hours_spent`, `direct_cost`, `amount_collected` | string, numbers, nullable | Internal: never returned to the couple. |
+
 ### `vendors`
 
 Vendor registry, admin-visible (mirrors `couples`' role for the vendor side).
@@ -465,6 +493,7 @@ erDiagram
     USERS ||--o{ COUPLE_MEMBERS : "is a"
     COUPLES ||--o{ COUPLE_MEMBERS : has
     COUPLES ||--o{ BOOKINGS : requests
+    COUPLES ||--o{ SERVICE_REQUESTS : "asks for"
     VENDORS ||--o{ BOOKINGS : receives
     VENDOR_CATEGORIES ||--o{ VENDORS : categorizes
     SITE_TEMPLATES }o..o{ COUPLES : "selected by id (cross-sheet, not FK-enforced)"

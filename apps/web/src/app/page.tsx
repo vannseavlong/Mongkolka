@@ -14,7 +14,6 @@ import { Showcase } from "@/components/landing/showcase";
 import { HowItWorks } from "@/components/landing/how-it-works";
 import { Faq } from "@/components/landing/faq";
 import { LivePreviews } from "@/components/landing/live-previews";
-import { Testimonials } from "@/components/landing/testimonials";
 import { FinalCta } from "@/components/landing/final-cta";
 import type { SiteTemplatesResponse } from "./templates/types";
 import type { VendorsListResponse } from "./marketplace/types";
@@ -61,7 +60,6 @@ function Home() {
         vendors={vendors}
         loading={templatesRes.status === "loading" || vendorsRes.status === "loading"}
       />
-      <Testimonials />
       <Faq />
       <FinalCta />
       <SiteFooter />

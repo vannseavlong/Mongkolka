@@ -96,6 +96,26 @@ export function parseDefaultSections(value: unknown): DefaultSection[] | null {
 }
 
 /**
+ * What a new site shows when its template has no `default_sections`: the sections that template has a design for, and
+ * the footer. The others borrow another template's look and wording (a church cover, a "no alcohol" note), so the
+ * couple turns them on themselves.
+ */
+export function isOnByDefault(key: SectionKey, defaultComponents: unknown): boolean {
+  if (key === "footer") return true;
+  let raw = defaultComponents;
+  if (typeof raw === "string") {
+    try {
+      raw = JSON.parse(raw);
+    } catch {
+      return true;
+    }
+  }
+  // A template row without any components is broken; an all-hidden site would be worse than a full one.
+  if (typeof raw !== "object" || raw === null || Object.keys(raw).length === 0) return true;
+  return key in raw;
+}
+
+/**
  * Full target layout for a template: its listed sections in order with their flags,
  * then every other known key disabled at the end in SECTION_KEYS order.
  */

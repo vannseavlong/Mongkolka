@@ -8,6 +8,7 @@ import { GuestPhotosModel } from "./guest-photos.model.js";
 import { GuestPhotosQueue } from "./guest-photos.queue.js";
 import {
   ALLOWED_MIME,
+  GUEST_PHOTOS_MAX_BYTES_PER_COUPLE,
   PHOTO_STATUSES,
   photoSettingsFromProfile,
   type PhotoStatus,
@@ -83,8 +84,10 @@ export const GuestPhotosService = {
     // Per-guest cap. Guests have no accounts and a wedding venue shares one IP, so the
     // client sends a random id it keeps in localStorage; fall back to the IP without one.
     const token = input.uploaderToken || `ip:${input.ip}`;
-    const mine = (await allRows(actorSheetId)).filter((r) => r.uploader_token === token).length;
-    if (mine >= settings.maxPerGuest) return { ok: false, status: 429, error: "guest_limit" };
+    const rows = await allRows(actorSheetId);
+    const mine = rows.filter((r) => r.uploader_token === token).length;
+    const usedBytes = rows.reduce((sum, r) => sum + (Number(r.size_bytes) || 0), 0);
+    if (mine >= settings.maxPerGuest || usedBytes + input.body.length > GUEST_PHOTOS_MAX_BYTES_PER_COUPLE) return { ok: false, status: 429, error: "guest_limit" };
 
     const photoId = randomUUID();
     // Under the couple's prefix so storageFor() can route it (their own Drive, if connected).

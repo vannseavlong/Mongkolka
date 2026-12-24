@@ -10,6 +10,7 @@ import {
   BarChart3,
   MessageSquare,
   LifeBuoy,
+  Sparkles,
   Users,
   Settings,
 } from "lucide-react";
@@ -24,6 +25,7 @@ export const sidebarData: SidebarNavData = {
         { title: "Approvals", href: "/approvals", icon: UserCheck },
         { title: "Couples", href: "/couples", icon: Heart },
         { title: "Help requests", href: "/assist-requests", icon: LifeBuoy },
+        { title: "Custom requests", href: "/service-requests", icon: Sparkles },
         { title: "Vendors", href: "/vendors", icon: Store },
         { title: "Vendor categories", href: "/vendor-categories", icon: Tags },
         { title: "Site templates", href: "/site-templates", icon: LayoutTemplate },

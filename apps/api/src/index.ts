@@ -26,8 +26,7 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-// With "drive", older files and any Drive fallback are still on local disk.
-if (env.PHOTO_STORAGE !== "s3") {
+if (env.PHOTO_STORAGE === "local") {
   // Keys are random UUIDs and never change, so cache aggressively; nosniff stops a
   // mislabelled upload from being interpreted as HTML/script.
   app.use(

@@ -39,3 +39,6 @@ Give uploads a permanent, free home: a `PHOTO_STORAGE=drive` driver that writes 
 - After review: `/media/platform` also requires an upload name (`<couple id>.<file>`), and a visitor who leaves early closes the download from Google.
 - Not tested against the real Google Drive. Off until the owner turns it on.
 - Skipped G9: the owner asked to merge without a separate review. G10: release order is in the plan.
+
+## Closed (2026-12-24)
+Removed before it was ever switched on: the owner wants uploads only in each couple's own Drive. Replaced by `API-uploads-couple-drive-only`.

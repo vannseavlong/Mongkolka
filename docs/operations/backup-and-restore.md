@@ -7,7 +7,7 @@ State on 2026-12-24: **no automated backup exists, and no restore has been teste
 | Couples, users, templates | `MONGKOLKA-admin` Google Sheet | Google version history | Deleting the file or losing the Google account loses everything |
 | Guests, sections, wishes | One Google Sheet per couple | Google version history | Same |
 | Photos of couples with a connected Drive | The couple's own Google Drive | Theirs | None |
-| All other photos (`PHOTO_STORAGE=local`) | Disk of the free Render server | **None: deleted after 15 idle minutes, a restart or a deploy** | Switch storage, see `photo-storage.md` |
+| Photos uploaded before 2026-12-24 without a connected Drive | Disk of the free Render server | None: wiped after 15 idle minutes, a restart or a deploy | Upload again after connecting Drive |
 | Accepted RSVPs, wishes and photos not yet written | API memory, for a short moment | Written on a normal shutdown | Lost if the process is killed |
 
 ## Manual backup (about 10 minutes, before each release that changes tables and once a month)

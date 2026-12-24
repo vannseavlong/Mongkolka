@@ -1,14 +1,3 @@
-export const PHOTO_STORAGE_VALUES = ["local", "s3", "drive"] as const;
-export type PhotoStorageKind = (typeof PHOTO_STORAGE_VALUES)[number];
-
-/** Blank means local. A typo must stop startup: quietly using local disk is how photos get lost. */
-export function parsePhotoStorage(value: string | undefined): PhotoStorageKind {
-  const wanted = value?.trim() || "local";
-  const kind = PHOTO_STORAGE_VALUES.find((v) => v === wanted);
-  if (!kind) throw new Error(`PHOTO_STORAGE must be one of ${PHOTO_STORAGE_VALUES.join(", ")} (got "${wanted}")`);
-  return kind;
-}
-
 export const env = {
   PORT: process.env.PORT ?? "4000",
   // Render sets RENDER=true itself. It means Cloudflare is in front of us (see utils/client-ip.ts).
@@ -41,9 +30,8 @@ export const env = {
   VENDOR_FRONTEND_URL: process.env.VENDOR_FRONTEND_URL ?? "http://localhost:3003",
 
   // Guest photo storage. "local" writes under PHOTO_LOCAL_DIR and serves /uploads from this
-  // API (fine for dev/pilot, single instance); "s3" targets any S3-compatible bucket (R2, S3);
-  // "drive" uses the platform's own Google Drive. See docs/operations/photo-storage.md.
-  PHOTO_STORAGE: parsePhotoStorage(process.env.PHOTO_STORAGE),
+  // API (fine for dev/pilot, single instance); "s3" targets any S3-compatible bucket (R2, S3).
+  PHOTO_STORAGE: (process.env.PHOTO_STORAGE ?? "local") as "local" | "s3",
   PHOTO_LOCAL_DIR: process.env.PHOTO_LOCAL_DIR ?? "uploads",
   // Public base URL of this API, used to build local photo URLs.
   PUBLIC_API_URL: process.env.PUBLIC_API_URL ?? `http://localhost:${process.env.PORT ?? "4000"}`,

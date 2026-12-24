@@ -77,12 +77,13 @@ export function clearFinished(): void {
   set({ items: state.items.filter(isActive), notes: [] });
 }
 
-async function uploadOne(id: number, job: Job): Promise<"full" | "ok"> {
+/** Uploads one file. Returns why the rest of the queue cannot succeed either, or null to go on. */
+async function uploadOne(id: number, job: Job): Promise<string | null> {
   const { file, limits, controller } = job;
   const signal = controller.signal;
   if (signal.aborted) {
     patch(id, { status: "error", error: "Cancelled." });
-    return "ok";
+    return null;
   }
   patch(id, { status: "uploading" });
   try {
@@ -97,18 +98,21 @@ async function uploadOne(id: number, job: Job): Promise<"full" | "ok"> {
     const asset = await uploadAsset(optimized, (percent) => patch(id, { percent }), signal, undefined, limits);
     patch(id, { status: "done", percent: 100 });
     void mutate(ASSETS_KEY, (cur?: { assets: WebsiteAsset[] }) => ({ assets: [asset, ...(cur?.assets ?? [])] }), { revalidate: false });
-    return "ok";
+    return null;
   } catch (err) {
     const cancelled = err instanceof ApiError && err.status === UPLOAD_CANCELLED;
     patch(id, { status: "error", error: cancelled ? "Cancelled." : err instanceof ApiError ? err.message : "Upload failed." });
-    return err instanceof ApiError && err.status === 409 ? "full" : "ok";
+    if (!(err instanceof ApiError)) return null;
+    if (err.status === 424) return "Skipped: Google Drive is not connected.";
+    return err.status === 409 ? "Skipped: your library is full." : null;
   }
 }
 
 async function pump(): Promise<void> {
   if (running) return;
   running = true;
-  let libraryFull = false;
+  /** Why the rest of the queue cannot succeed either; null while uploads can go on. */
+  let stopped: string | null = null;
   try {
     for (;;) {
       const next = state.items.find((u) => u.status === "queued");
@@ -118,11 +122,8 @@ async function pump(): Promise<void> {
         patch(next.id, { status: "error", error: "Stopped." });
         continue;
       }
-      if (libraryFull) {
-        patch(next.id, { status: "error", error: "Skipped: your library is full." });
-      } else if ((await uploadOne(next.id, job)) === "full") {
-        libraryFull = true;
-      }
+      if (stopped) patch(next.id, { status: "error", error: stopped });
+      else stopped = await uploadOne(next.id, job);
       jobs.delete(next.id);
     }
   } finally {

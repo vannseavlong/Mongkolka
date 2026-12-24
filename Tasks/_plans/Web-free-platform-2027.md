@@ -82,7 +82,7 @@ Rollback: revert the merge commit; Firebase console, Hosting, previous release. 
 
 ## Decisions
 - No new paid service, no payment system, no vendor booking, no redesign (spec section 10).
-- Platform Drive storage ships switched off. Turning it on puts couples' photos in the platform's Google Drive, so the owner decides.
+- Owner decision 2026-12-24: all uploads go to the couple's own Google Drive, never the platform's. The platform Drive driver was removed (`API-uploads-couple-drive-only`).
 - Limits on client addresses use Cloudflare's `CF-Connecting-IP` on Render, because callers can add their own `X-Forwarded-For`.
 
 ## Later (backlog)

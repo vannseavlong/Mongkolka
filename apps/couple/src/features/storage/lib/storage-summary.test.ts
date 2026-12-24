@@ -61,8 +61,9 @@ describe("summarizeStorage where files live", () => {
   it("is unknown until the connection loads", () => {
     assert.equal(where(null).title, "—");
   });
-  it("says Mongkolka when not connected or when Drive is not offered", () => {
-    assert.equal(where(drive({})).title, "Mongkolka");
+  it("asks to connect when not connected, and says Mongkolka when Drive is not offered", () => {
+    assert.deepEqual([where(drive({})).title, where(drive({})).tone], ["Not connected", "warn"]);
+    assert.equal(where(drive({ available: false })).title, "Mongkolka");
     assert.match(where(drive({})).detail, /Connect Google Drive/);
     assert.doesNotMatch(where(drive({ available: false })).detail, /Connect/);
   });
@@ -76,6 +77,6 @@ describe("summarizeStorage where files live", () => {
   it("warns when Google stopped access", () => {
     const w = where(drive({ state: "needs_reconnect" }));
     assert.equal(w.tone, "warn");
-    assert.match(w.detail, /Mongkolka/);
+    assert.match(w.detail, /reconnect/);
   });
 });

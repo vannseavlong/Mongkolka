@@ -1,6 +1,5 @@
 import { Router } from "express";
 import { driveEnabled, driveRuntime } from "../../services/drive/drive.runtime.js";
-import { platformDrive } from "../../services/drive/platform-drive.runtime.js";
 import { clientIp } from "../../utils/client-ip.js";
 import { RateLimiter } from "../../utils/rate-limit.js";
 import { createMediaCore } from "./media.core.js";
@@ -12,15 +11,13 @@ const limiter = new RateLimiter(60_000);
 const PER_IP_PER_MINUTE = 600;
 
 mediaRouter.get("/:coupleId/:fileId", async (req, res) => {
+  if (!driveEnabled()) return void res.status(404).end();
   if (!limiter.hit(clientIp(req), PER_IP_PER_MINUTE)) return void res.status(429).end();
 
-  const rt = driveEnabled() ? driveRuntime() : null;
+  const rt = driveRuntime();
   let result;
   try {
-    result = await createMediaCore({
-      couples: rt && { drive: rt.gateway, isConnected: rt.isConnected },
-      platform: platformDrive(),
-    })(
+    result = await createMediaCore({ drive: rt.gateway, isConnected: rt.isConnected })(
       req.params.coupleId as string,
       req.params.fileId as string,
       req.headers["if-none-match"],

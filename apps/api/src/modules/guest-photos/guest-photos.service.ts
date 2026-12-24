@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { DriveNotConnectedError } from "../../services/drive/drive-errors.js";
 import { storageFor } from "../../services/storage/index.js";
 import { RateLimiter } from "../../utils/rate-limit.js";
 import { TtlCache } from "../../utils/ttl-cache.js";
@@ -24,8 +25,8 @@ export type UploadResult =
   | { ok: true; photo_id: string; status: PhotoStatus }
   | {
       ok: false;
-      status: 400 | 403 | 404 | 413 | 415 | 429;
-      error: "empty" | "not_found" | "uploads_disabled" | "too_large" | "unsupported_type" | "rate_limited" | "guest_limit";
+      status: 400 | 403 | 502 | 404 | 413 | 415 | 429;
+      error: "empty" | "not_found" | "uploads_disabled" | "too_large" | "unsupported_type" | "rate_limited" | "guest_limit" | "storage_failed";
     };
 
 const uploadLimiter = new RateLimiter(60 * 60 * 1000);
@@ -90,9 +91,17 @@ export const GuestPhotosService = {
     if (mine >= settings.maxPerGuest || usedBytes + input.body.length > GUEST_PHOTOS_MAX_BYTES_PER_COUPLE) return { ok: false, status: 429, error: "guest_limit" };
 
     const photoId = randomUUID();
-    // Under the couple's prefix so storageFor() can route it (their own Drive, if connected).
+    // Under the couple's prefix so storageFor() can route it (their own Drive).
     const key = `couples/${entry.coupleId}/guest-photos/${photoId}.${ext}`;
-    const url = await storageFor(entry.coupleId).put(key, input.body, input.mimeType);
+    let url: string;
+    try {
+      url = await storageFor(entry.coupleId).put(key, input.body, input.mimeType);
+    } catch (err) {
+      // The couple has no Drive connected: for a guest that is the same as photos being off.
+      if (err instanceof DriveNotConnectedError) return { ok: false, status: 403, error: "uploads_disabled" };
+      console.error(`[guest-photos] storage put failed for ${key}: ${err instanceof Error ? err.message : String(err)}`);
+      return { ok: false, status: 502, error: "storage_failed" };
+    }
     const status: PhotoStatus = settings.mode === "auto" ? "approved" : "pending";
 
     GuestPhotosQueue.enqueue(actorSheetId, {

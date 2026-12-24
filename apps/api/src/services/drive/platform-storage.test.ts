@@ -97,6 +97,14 @@ describe("platform storage", () => {
     assert.deepEqual([calls.innerDelete, calls.removed], [[KEY, KEY], []]);
   });
 
+  it("refuses a stored key that points at another couple's file", async () => {
+    for (const key of ["couples/c2/assets/a.jpg", "couples/c1/../c2/assets/a.jpg", "couples/c10/a.jpg", "a.jpg"]) {
+      const { storage, calls } = setup({ writeToDrive: false });
+      await storage.delete(key, `https://api.example.com/uploads/${key}`);
+      assert.deepEqual([calls.innerDelete, calls.logs.length], [[], 1], key);
+    }
+  });
+
   it("refuses to delete a spreadsheet or another couple's photo, whatever the sheet says", async () => {
     for (const info of [{ mimeType: "application/vnd.google-apps.spreadsheet" }, { name: "c2.a.jpg" }, { name: "c10.a.jpg" }, { name: "a.jpg" }]) {
       const { storage, calls } = setup({ info });

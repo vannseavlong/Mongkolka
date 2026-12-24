@@ -58,7 +58,7 @@ export function WishesList({
       {wishes.map((w) => {
         const photo = w.photo_id ? photoUrls.get(w.photo_id) : undefined;
         return (
-          <li key={w.wish_id} className="flex gap-4 rounded-xl border bg-card p-4">
+          <li key={w.wish_id} className="flex min-w-0 gap-4 rounded-xl border bg-card p-4">
             {photo && (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={photo} alt="" className="size-20 shrink-0 rounded-lg object-cover" />
@@ -94,7 +94,7 @@ export function WishesList({
                   </Button>
                 </div>
               )}
-              <div className="mt-2 flex gap-1">
+              <div className="mt-2 flex flex-wrap gap-1">
                 {w.status !== "approved" && (
                   <Button
                     size="sm"

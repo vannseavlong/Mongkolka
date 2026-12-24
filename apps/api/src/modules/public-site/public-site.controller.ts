@@ -9,6 +9,9 @@ import { parseRsvp } from "./rsvp.core.js";
 // script can't flood a couple's guest list or burn their Sheets write quota.
 const RSVP_PER_IP_PER_HOUR = 20;
 const rsvpLimiter = new RateLimiter(60 * 60 * 1000);
+// Per IP first: made-up slugs would otherwise fill the limiter above, and a full limiter forgets everyone.
+const RSVP_TRIES_PER_IP_PER_MINUTE = 60;
+const rsvpTryLimiter = new RateLimiter(60 * 1000);
 // Domain lookups: a browser asks once per page load on a custom domain.
 const DOMAIN_LOOKUPS_PER_IP_PER_MINUTE = 60;
 const domainLimiter = new RateLimiter(60 * 1000);
@@ -63,7 +66,8 @@ export const PublicSiteController = {
   },
 
   async submitRsvp(req: Request, res: Response) {
-    if (!rsvpLimiter.hit(`${req.params.slug}:${clientIp(req)}`, RSVP_PER_IP_PER_HOUR)) {
+    const ip = clientIp(req);
+    if (!rsvpTryLimiter.hit(ip, RSVP_TRIES_PER_IP_PER_MINUTE) || !rsvpLimiter.hit(`${req.params.slug}:${ip}`, RSVP_PER_IP_PER_HOUR)) {
       res.status(429).json({ error: "rate_limited" });
       return;
     }

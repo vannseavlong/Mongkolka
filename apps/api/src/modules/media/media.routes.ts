@@ -40,5 +40,8 @@ mediaRouter.get("/:coupleId/:fileId", async (req, res) => {
   });
   if (result.status === 304) return void res.status(304).end();
   res.set({ "Content-Type": result.mimeType, ...(result.size ? { "Content-Length": String(result.size) } : {}) });
-  result.stream.on("error", () => res.destroy()).pipe(res);
+  const { stream } = result;
+  // A visitor who leaves early must not keep the download from Google open.
+  res.on("close", () => stream.destroy());
+  stream.on("error", () => res.destroy()).pipe(res);
 });

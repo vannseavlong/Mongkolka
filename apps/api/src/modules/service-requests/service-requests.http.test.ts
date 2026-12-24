@@ -234,4 +234,15 @@ describe("once the table is synced", () => {
     }
     assert.equal((await call("GET", COUPLE, "nonsense")).status, 401);
   });
+
+  it("a suspended couple is out of the portal; a helper cannot remove the partner", async () => {
+    assert.equal((await call("DELETE", "/couple/api/members/m1", token(ids().helper, "couple"))).status, 409);
+    assert.equal(tabs.get("couple_members")!.length, 4);
+    const couples = tabs.get("couples")!;
+    const status = couples[0]!.indexOf("status");
+    couples[1]![status] = "suspended";
+    client.invalidateCache("admin-sheet", "couples");
+    assert.equal((await call("GET", "/couple/api/members", asPartner())).status, 403);
+    assert.equal((await call("GET", "/couple/api/members", token(ids().other, "couple"))).status, 200);
+  });
 });

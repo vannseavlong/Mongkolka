@@ -18,7 +18,7 @@ const schema = z.object({ titleKh: title, titleEn: title, bodyKh: body, bodyEn: 
 type Values = z.infer<typeof schema>;
 const FIELDS = ["titleKh", "titleEn", "bodyKh", "bodyEn"] as const;
 
-/** The built-in note (shown when every field is empty), as grey hints so the couple sees what they get. */
+/** The Covenant template's built-in note (shown there when every field is empty), as grey hints so the couple sees what they get. */
 const BUILT_IN = {
   titleKh: "សូមកុំយកគ្រឿងស្រវឹង",
   titleEn: "No alcohol, please",
@@ -28,7 +28,7 @@ const BUILT_IN = {
 
 const str = (v: unknown) => (typeof v === "string" ? v : "");
 
-/** note — content: NoteContent (see @mongkolka/templates). Empty fields show the built-in "no alcohol" note. */
+/** note — content: NoteContent (see @mongkolka/templates). All empty: a built-in note on Covenant, nothing on other templates. */
 export function NoteContentForm({ section, onSaved }: { section: WebsiteSection; onSaved: () => void }) {
   const content = asRecord(section.content);
   const form = useForm<Values>({
@@ -49,7 +49,7 @@ export function NoteContentForm({ section, onSaved }: { section: WebsiteSection;
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-4">
-        <p className="text-sm text-muted-foreground">A short message to your guests. Leave everything empty to keep the built-in &ldquo;no alcohol&rdquo; note (shown in grey).</p>
+        <p className="text-sm text-muted-foreground">A short message to your guests. If you leave everything empty, the Covenant template shows the grey text and every other template shows no note.</p>
         <TextRow control={form.control} name="titleKh" label="Title (Khmer)" placeholder={BUILT_IN.titleKh} />
         <TextRow control={form.control} name="titleEn" label="Title (English)" placeholder={BUILT_IN.titleEn} />
         <TextRow control={form.control} name="bodyKh" label="Message (Khmer)" placeholder={BUILT_IN.bodyKh} rows={4} />

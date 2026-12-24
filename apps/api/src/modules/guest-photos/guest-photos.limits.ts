@@ -7,6 +7,12 @@ export const PHOTO_CEILINGS = {
   ratePerIpPerHour: 200,
 } as const;
 
+/**
+ * All guest photos of one couple together. The per-guest limit trusts an id the browser sends, so without this one
+ * script could fill the storage every couple shares.
+ */
+export const GUEST_PHOTOS_MAX_BYTES_PER_COUPLE = 1024 * 1024 * 1024;
+
 export const PHOTO_DEFAULTS = {
   mode: "pending" as PhotoUploadMode,
   maxPerGuest: 5,

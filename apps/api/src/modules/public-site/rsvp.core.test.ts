@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { createRsvpCore, guestNameKey, parseRsvp, withRsvpMessage } from "./rsvp.core.js";
+import { createRsvpCore, guestNameKey, parseRsvp, RSVP_LIMITS, withRsvpMessage } from "./rsvp.core.js";
 
 type Guest = Record<string, unknown>;
 
@@ -39,10 +39,16 @@ describe("parseRsvp", () => {
       assert.equal(parseRsvp(bad).ok, false, JSON.stringify(bad));
     }
   });
-  it("accepts a name of 80 and a message of 500, and refuses one more", () => {
-    assert.ok(parseRsvp({ ...body, name: "a".repeat(80), message: "m".repeat(500) }).ok);
-    assert.ok(!parseRsvp({ ...body, name: "a".repeat(81) }).ok);
-    assert.ok(!parseRsvp({ ...body, message: "m".repeat(501) }).ok);
+  it("takes the longest answer the live forms send as it is", () => {
+    const message = `${"m".repeat(500)}\nGuests: 4`;
+    assert.deepEqual(parseRsvp({ ...body, name: "a".repeat(80), message }), { ok: true, input: { name: "a".repeat(80), attending: true, plusOne: false, message } });
+  });
+  it("cuts what is far too long instead of refusing the guest, and keeps the party size", () => {
+    const parsed = parseRsvp({ ...body, name: "a".repeat(500), message: `${"m".repeat(9000)}\nGuests: 4` });
+    assert.ok(parsed.ok);
+    assert.equal(parsed.input.name.length, RSVP_LIMITS.name);
+    assert.equal(parsed.input.message!.length, RSVP_LIMITS.message);
+    assert.ok(parsed.input.message!.endsWith("m\nGuests: 4"));
   });
 });
 
@@ -83,6 +89,20 @@ describe("saveRsvp", () => {
     const { guests, save } = setup([{ guest_id: "g1", name: "Dara", notes: "Vegetarian\nRSVP: hi" }]);
     await save("s1", rsvp("Dara"));
     assert.equal(guests[0]!.notes, "Vegetarian\nRSVP: hi");
+  });
+  it("drops an out-of-date party size, and keeps the guest's words and the couple's", async () => {
+    const { guests, save } = setup([{ guest_id: "g1", name: "Dara", notes: "Table 4" }]);
+    await save("s1", rsvp("Dara", "No peanuts\nGuests: 4"));
+    await save("s1", rsvp("Dara", undefined, false));
+    assert.equal(guests[0]!.notes, "Table 4\nRSVP: No peanuts");
+    await save("s1", rsvp("Dara", "Guests: 3"));
+    await save("s1", rsvp("Dara"));
+    assert.equal(guests[0]!.notes, "Table 4");
+  });
+  it("never updates by a blank id, which would change every guest without one", async () => {
+    const { guests, save } = setup([{ guest_id: null, name: "Dara" }, { guest_id: null, name: "Mey" }]);
+    await save("s1", rsvp("Dara"));
+    assert.deepEqual(guests.map((g) => g.status), [undefined, undefined, "confirmed"]);
   });
   it("two submissions at once make one guest", async () => {
     const { guests, save } = setup();

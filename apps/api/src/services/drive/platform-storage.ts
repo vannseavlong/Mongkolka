@@ -47,7 +47,14 @@ export function createPlatformStorage(d: PlatformStorageDeps): PhotoStorage {
 
     async delete(key, url) {
       const fileId = parseMediaUrl(url, PLATFORM_OWNER);
-      if (!fileId) return d.inner.delete(key, url);
+      if (!fileId) {
+        // The key is read from a sheet, so check that it stays inside this couple's own folder.
+        if (!key.startsWith(`couples/${d.coupleId}/`) || key.split("/").includes("..")) {
+          log(`[platform-storage] refused to delete a file outside the folder of couple ${d.coupleId}`);
+          return;
+        }
+        return d.inner.delete(key, url);
+      }
       try {
         // The url comes from a sheet and the grant can also delete every spreadsheet the platform
         // owns, so only an image stored for this same couple is ever removed.

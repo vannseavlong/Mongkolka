@@ -7,7 +7,7 @@ const FILE = "1AbCdEfGhIjKlMnOp";
 const PLATFORM_FILE = "1PlAtFoRmFiLeXyZ";
 
 /** couple "a" owns FILE; any other couple's token cannot see it, like a real drive.file grant. */
-function setup(mime = "image/jpeg", couplesOn = true) {
+function setup(mime = "image/jpeg", couplesOn = true, platformName = "c1.a.jpg") {
   const reads: string[] = [];
   const serve = createMediaCore({
     couples: couplesOn ? {
@@ -18,7 +18,7 @@ function setup(mime = "image/jpeg", couplesOn = true) {
       },
     } : null,
     platform: {
-      async stat(id) { return id === PLATFORM_FILE ? { mimeType: mime, size: 3, etag: "md5p" } : null; },
+      async stat(id) { return id === PLATFORM_FILE ? { name: platformName, mimeType: mime, size: 3, etag: "md5p" } : null; },
       async read(id) { reads.push(`platform:${id}`); return Readable.from([Buffer.from("abc")]); },
     },
   });
@@ -37,6 +37,13 @@ describe("media core", () => {
     const { serve, reads } = setup();
     assert.equal((await serve("a", FILE, '"md5x"')).status, 304);
     assert.equal(reads.length, 0);
+  });
+
+  it("hides pictures in the platform's Drive that no couple uploaded", async () => {
+    for (const name of ["Family photo.jpg", "logo", "platform.a.jpg"]) {
+      const { serve, reads } = setup("image/jpeg", true, name);
+      assert.deepEqual([(await serve("platform", PLATFORM_FILE)).status, reads.length], [404, 0], name);
+    }
   });
 
   it("does not let couple B read couple A's file", async () => {

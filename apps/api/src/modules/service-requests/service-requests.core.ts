@@ -166,8 +166,10 @@ function links(value: unknown): Outcome<string[]> {
   for (const item of value) {
     const link = typeof item === "string" ? item.trim() : "";
     if (link.length > LINK_LENGTH_MAX) return fail("invalid", `Each link must be at most ${LINK_LENGTH_MAX} characters`);
-    if (!/^https:\/\/\S+$/i.test(link) || !URL.canParse(link)) return fail("invalid", "Each link must be a full https:// address");
-    out.push(link);
+    // An admin will click these. The parsed form cannot hide its real host behind "name@" or invisible characters.
+    const url = /^https:\/\/\S+$/i.test(link) && URL.canParse(link) ? new URL(link) : null;
+    if (!url || url.username || url.password) return fail("invalid", "Each link must be a full https:// address");
+    out.push(url.href);
   }
   return ok(out);
 }

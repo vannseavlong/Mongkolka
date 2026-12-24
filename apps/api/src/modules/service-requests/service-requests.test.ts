@@ -102,6 +102,7 @@ describe("service request rules", () => {
       "http link": { reference_links: ["http://example.com"] },
       "script link": { reference_links: ["javascript:alert(1)"] },
       "link with a space": { reference_links: ["https://example.com/a b"] },
+      "address hidden behind a name": { reference_links: ["https://mongkolka.web.app@example.com/x"] },
       "no host": { reference_links: ["https://"] },
       "long link": { reference_links: [`https://example.com/${"a".repeat(500)}`] },
       "six links": { reference_links: Array(6).fill("https://example.com") },
@@ -288,10 +289,11 @@ describe("table guard", () => {
     await assert.rejects(boom("Unable to parse range: users!A:ZZ"), (e) => !(e instanceof TableNotReadyError));
     await assert.rejects(boom("Quota exceeded"), (e) => !(e instanceof TableNotReadyError));
   });
-  it("drops the request data Google errors carry, so it cannot reach the logs", async () => {
-    const google = Object.assign(new Error("Internal error"), { status: 500, config: { data: "SECRET SUMMARY" }, response: {} });
+  it("drops the request data Google errors carry, and its status, so the couple never reads Google's 403 or 429 as their own", async () => {
+    const google = Object.assign(new Error("Quota exceeded"), { status: 429, config: { data: "SECRET SUMMARY" }, response: {} });
     await assert.rejects(guardTable(() => Promise.reject(google)), (e: Error & { status?: number }) => {
-      assert.equal(e.status, 500);
+      assert.equal(e.status, undefined);
+      assert.match(e.message, /429/);
       assert.ok(!("config" in e) && !("response" in e));
       return true;
     });

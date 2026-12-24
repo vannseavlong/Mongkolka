@@ -67,6 +67,8 @@ describe("csvCell", () => {
   it("stops a cell from running as a formula", () => {
     for (const bad of ["=1+1", "+1+1", "-1+1", "@SUM(A1)", "  =1+1", "\t=1+1", "\u00a0=1+1", "\uFF1D1+1", "\uFF20SUM(A1)"]) assert.ok(csvCell(bad).startsWith("'"), JSON.stringify(bad));
     assert.equal(csvCell('=HYPERLINK("https://example.com","Open")'), `"'=HYPERLINK(""https://example.com"",""Open"")"`);
+    assert.equal(csvCell("Sok;=1+1"), "Sok;'=1+1");
+    assert.equal(csvCell("Sok; @SUM(A1)"), "Sok; '@SUM(A1)");
     assert.equal(csvCell("\n=1+1"), `"'\n=1+1"`);
   });
   it("keeps phone numbers readable: a + is not a sum and the first 0 stays", () => {

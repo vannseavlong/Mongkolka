@@ -5,6 +5,7 @@ import type { CoupleInfo, NoteContent, Theme } from "../../types";
 import { useLanguage } from "../../i18n";
 import { KHMER_BODY_FONT, MOUL_FONT } from "../../chrome/fonts";
 import { goldStops, withAlpha } from "../../chrome/gold";
+import { useSkin } from "../khmer/skin-context";
 import { COVENANT_CSS } from "./covenant-styles";
 import { hasKhmer } from "./intro-logic";
 import { PINK } from "./palette";
@@ -37,9 +38,12 @@ function Heart({ color, size = 28 }: { color: string; size?: number }) {
   );
 }
 
-function useNote(content?: NoteContent): { view: NoteView; language: "en" | "kh" } {
+/** null: nothing to show. The built-in note speaks of the couple's faith, so only the Covenant template may use it. */
+function useNote(content?: NoteContent): { view: NoteView | null; language: "en" | "kh" } {
   const { t, language } = useLanguage();
-  return { view: noteView(content, language, { title: t("covenant.note.defaultTitle"), body: t("covenant.note.defaultBody") }), language };
+  const skin = useSkin();
+  const view = noteView(content, language, { title: t("covenant.note.defaultTitle"), body: t("covenant.note.defaultBody") });
+  return { view: view.builtIn && skin !== "covenant" ? null : view, language };
 }
 
 function Shell({ theme, children, tight }: { theme: Theme; children: ReactNode; tight?: boolean }) {
@@ -73,6 +77,7 @@ const Title = ({ view, color, size = "1.15rem" }: { view: NoteView; color: strin
 /** Card: a white card with a gold hairline, a round icon seal on top, the title and the words centred. */
 export function CovenantNoteCard({ theme, content }: CovenantNoteProps) {
   const { view } = useNote(content);
+  if (!view) return null;
   const g = goldStops(theme.accent_color);
   const Icon = view.builtIn ? NoAlcohol : Heart;
   return (
@@ -91,6 +96,7 @@ export function CovenantNoteCard({ theme, content }: CovenantNoteProps) {
 /** Banner: a slim blush band with the icon beside the words. Quiet, for a note that should be seen but not shout. */
 export function CovenantNoteBanner({ theme, content }: CovenantNoteProps) {
   const { view } = useNote(content);
+  if (!view) return null;
   const Icon = view.builtIn ? NoAlcohol : Heart;
   return (
     <Shell theme={theme} tight>
@@ -110,6 +116,7 @@ export function CovenantNoteBanner({ theme, content }: CovenantNoteProps) {
 /** Ribbon: a gold ribbon carries the title across the top of a blush card; the words sit below it. */
 export function CovenantNoteRibbon({ theme, content }: CovenantNoteProps) {
   const { view } = useNote(content);
+  if (!view) return null;
   const g = goldStops(theme.accent_color);
   const Icon = view.builtIn ? NoAlcohol : Heart;
   return (

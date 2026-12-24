@@ -36,4 +36,4 @@ Each app under `apps/` runs independently (`pnpm --filter web dev`, etc.) when y
 
 ## Status
 
-This is the initial monorepo scaffold only — no features, UI, or database schema have been built yet.
+The free wedding website platform is built: couples, guests, admin and vendor apps work on one API. What works, what is missing and the known risks: [docs/operations/feature-matrix.md](docs/operations/feature-matrix.md). Plan: [Tasks/_plans/Web-free-platform-2027.md](Tasks/_plans/Web-free-platform-2027.md).

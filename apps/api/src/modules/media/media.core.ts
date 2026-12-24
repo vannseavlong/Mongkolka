@@ -13,7 +13,7 @@ type FileSource = Pick<PlatformDriveGateway, "read"> & { stat(fileId: string): R
 export interface MediaDeps {
   /** Couples' own Drives; null when that feature is off (no DRIVE_TOKEN_KEY). */
   couples: { drive: Pick<DriveGateway, "stat" | "read">; isConnected: (coupleId: string) => Promise<boolean> } | null;
-  platform: FileSource;
+  platform: Pick<PlatformDriveGateway, "read" | "stat">;
 }
 
 /**
@@ -25,8 +25,14 @@ export interface MediaDeps {
  * file from a missing one.
  */
 export function createMediaCore(deps: MediaDeps) {
+  /** The platform's account may hold other pictures; only uploads carry a "<couple id>." name. */
+  async function platformUpload(fileId: string) {
+    const info = await deps.platform.stat(fileId);
+    return info && /^[^.]+\../.test(info.name) && isValidCoupleId(info.name.split(".")[0] ?? "") ? info : null;
+  }
+
   async function sourceFor(owner: string): Promise<FileSource | null> {
-    if (owner === PLATFORM_OWNER) return deps.platform;
+    if (owner === PLATFORM_OWNER) return { stat: platformUpload, read: deps.platform.read };
     const { couples } = deps;
     if (!couples || !isValidCoupleId(owner) || !(await couples.isConnected(owner))) return null;
     return { stat: (id) => couples.drive.stat(owner, id), read: (id) => couples.drive.read(owner, id) };

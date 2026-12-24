@@ -16,7 +16,7 @@ One screen where the admin reads custom requests, sends a quote, moves the work 
 
 ## Gates
 - [x] G1 scope  - [x] G2 static  - [x] G3 tests (new)  - [x] G4 run it
-- [ ] G5 code review  - [ ] G7 docs sync  - [ ] G8 PR message  - [ ] G11 changelog
+- [x] G5 code review  - [x] G7 docs sync  - [x] G8 PR message  - [x] G11 changelog
 
 ## Done when
 - [x] List with status filter; detail view with everything the couple wrote; reference links open safely in a new tab
@@ -24,10 +24,12 @@ One screen where the admin reads custom requests, sends a quote, moves the work 
 - [x] Only the actions allowed for the current status are shown; decline and early close ask for a reason
 - [x] Hours, direct cost and collected amount can be recorded, and the result (collected minus direct cost) is shown
 - [x] Loading, empty, error and not-ready states; usable at 360px
-- [ ] Root `CHANGELOG.md` entry added
+- [x] Root `CHANGELOG.md` entry added
 - [ ] Worktree and branch removed after merge
 
 ## Progress
 - 2026-12-24: built against the contract. G2: lint and production build pass. G3: admin tests 36/36. G4: driven in Chromium against a throwaway mock API (list, filter, quote, every status move, reasons, 409, tracking, empty, error, no permission, not ready, 360px, 800px and 1280px).
 - Not tested: the real API and sheet. Clearing a record field sends `null` to `PATCH .../tracking`, and a blank optional quote field is left out of the `PUT`; the API has to accept both.
 - The list has no sidebar count of new requests (not in scope).
+- Reviewed and run together with the rest of the release; no change needed.
+- Skipped G9: the owner asked to merge without a separate review. G10: release order is in the plan.

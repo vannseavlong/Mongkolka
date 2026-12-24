@@ -32,7 +32,7 @@ function buildIcs(c: NonNullable<GuestbookActions["calendar"]>): string {
   const fmt = (d: Date) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
   const start = new Date(c.start);
   const end = new Date(start.getTime() + 3 * 60 * 60 * 1000);
-  const esc = (v: string) => v.replace(/[\;,]/g, (m) => `\\${m}`).replace(/\n/g, "\\n");
+  const esc = (v: string) => v.replace(/[;,]/g, (m) => `\\${m}`).replace(/\n/g, "\\n");
   return [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",

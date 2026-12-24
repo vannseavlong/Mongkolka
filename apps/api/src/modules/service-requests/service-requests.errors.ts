@@ -20,9 +20,9 @@ export async function guardTable<T>(call: () => Promise<T>): Promise<T> {
     const message = err instanceof Error ? err.message : String(err);
     if (/unable to parse range/i.test(message) && message.includes(TABLE)) throw new TableNotReadyError();
     if (err && typeof err === "object" && ("config" in err || "response" in err)) {
+      // Without Google's own status: the app would send a 403 or 429 on, and the couple would read it as theirs.
       const { status, code } = err as { status?: unknown; code?: unknown };
-      const upstream = [status, code].map(Number).find(Number.isInteger);
-      throw Object.assign(new Error(`${TABLE}: ${message}`), upstream === undefined ? {} : { status: upstream });
+      throw new Error(`${TABLE}: Google ${String(status ?? code ?? "error")}: ${message}`);
     }
     throw err;
   }

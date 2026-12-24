@@ -15,9 +15,9 @@
 Give uploads a permanent, free home: a `PHOTO_STORAGE=drive` driver that writes to the platform's own Google Drive with the grant the API already has. Off by default.
 
 ## Gates
-- [x] G1 scope  - [ ] G2 static  - [x] G3 tests (new + edge cases)  - [ ] G4 run it
-- [ ] G5 code review (strict)  - [ ] G6 security  - [x] G7 docs sync
-- [ ] G8 PR message  - [ ] G9 human review  - [ ] G10 release plan  - [ ] G11 changelog
+- [x] G1 scope  - [x] G2 static  - [x] G3 tests (new + edge cases)  - [ ] G4 run it
+- [x] G5 code review (strict)  - [x] G6 security  - [x] G7 docs sync
+- [x] G8 PR message  - [ ] G9 human review  - [ ] G10 release plan  - [x] G11 changelog
 
 ## Done when
 - [ ] `PHOTO_STORAGE=drive` stores under `Mongkolka uploads/<couple id>/<area>` in the platform Drive, private, and serves through `/media/platform/<file id>`
@@ -27,7 +27,7 @@ Give uploads a permanent, free home: a `PHOTO_STORAGE=drive` driver that writes 
 - [x] A couple's own connected Drive still comes first and never falls into the platform Drive because of a token problem unless the default driver is `drive`
 - [x] `local` and `s3` behave exactly as before; an unknown value stops startup with a clear message
 - [x] No new Google permission is asked for (existing `drive.file`)
-- [ ] Root `CHANGELOG.md` entry added
+- [x] Root `CHANGELOG.md` entry added
 - [ ] Worktree and branch removed after merge
 
 ## Progress
@@ -36,3 +36,6 @@ Give uploads a permanent, free home: a `PHOTO_STORAGE=drive` driver that writes 
 - G2: typecheck passes; lint only reports the known error in `scripts/seed-mock-couple.ts`. G3: the only 3 failures are the known ones on `main` (`API-public-safety`).
 - `/media/platform` works with every setting, so photos still open after switching back. Before a delete, the API checks that the file is an image stored for that couple, because the same grant can also delete spreadsheets.
 - Release: `render.yaml` still says `local`; a Blueprint sync would undo a change made only in the dashboard.
+- After review: `/media/platform` also requires an upload name (`<couple id>.<file>`), and a visitor who leaves early closes the download from Google.
+- Not tested against the real Google Drive. Off until the owner turns it on.
+- Skipped G9: the owner asked to merge without a separate review. G10: release order is in the plan.

@@ -18,16 +18,18 @@ import {
 
 type DefaultSections = { section_key: SectionKey; enabled: boolean }[];
 
-const ALL_SECTIONS: DefaultSections = SECTION_KEYS.map((key) => ({ section_key: key, enabled: true }));
+/** The same rule as the API's isOnByDefault: what this template has a design for, and the footer. */
+const designedSections = (components: SiteRendererTemplate["default_components"]): DefaultSections =>
+  SECTION_KEYS.map((key) => ({ section_key: key, enabled: key === "footer" || key in components }));
 
 /**
  * Sections to preview: the template's own `default_sections` (ordered, with on/off) when the
- * API supplies it and it is a usable list, otherwise every section in the standard order.
+ * API supplies it and it is a usable list, otherwise what a new site on this template starts with.
  */
-function previewSections(defaults: unknown): SiteRendererSection[] {
+function previewSections(defaults: unknown, components: SiteRendererTemplate["default_components"]): SiteRendererSection[] {
   const known = new Set<string>(SECTION_KEYS);
   const usable = Array.isArray(defaults) ? (defaults as DefaultSections).filter((d) => d && known.has(d.section_key)) : [];
-  const list = usable.length > 0 ? usable : ALL_SECTIONS;
+  const list = usable.length > 0 ? usable : designedSections(components);
   return list.map((d, index) => ({
     section_id: d.section_key,
     section_key: d.section_key,
@@ -58,7 +60,7 @@ export function TemplatePreview({
   const site = (
     <SiteRenderer
       template={template}
-      sections={previewSections(template.default_sections)}
+      sections={previewSections(template.default_sections, template.default_components)}
       couple={sampleCoupleFor(skin)}
       buildContent={(sectionKey) => sample[sectionKey] ?? {}}
       // Other templates preview with a generic "Guest"; Covenant shows no guest box unless the link names someone, like a real site.

@@ -16,7 +16,7 @@ A couple can ask for a custom design or their own domain, read the quote, and ac
 
 ## Gates
 - [x] G1 scope  - [x] G2 static  - [x] G3 tests (new)  - [x] G4 run it
-- [ ] G5 code review  - [ ] G7 docs sync  - [ ] G8 PR message  - [ ] G11 changelog
+- [x] G5 code review  - [x] G7 docs sync  - [x] G8 PR message  - [x] G11 changelog
 
 ## Done when
 - [x] Page says first that the standard website is free and that a request costs nothing
@@ -25,7 +25,7 @@ A couple can ask for a custom design or their own domain, read the quote, and ac
 - [x] A changed or expired quote is explained in plain words and the list reloads
 - [x] Collaborators and assisted editing can read but not act
 - [x] Loading, empty, error and not-ready states; usable at 360px
-- [ ] Root `CHANGELOG.md` entry added
+- [x] Root `CHANGELOG.md` entry added
 - [ ] Worktree and branch removed after merge
 
 ## Progress
@@ -34,3 +34,5 @@ A couple can ask for a custom design or their own domain, read the quote, and ac
 - The role comes from `GET /couple/api/members`. If that fails the buttons show and the API's 403 is explained.
 - Not checked: the real API. It must let a help session read `service-requests`, or that session sees "no access".
 - To decide: someone added with "Invite partner" is saved as a collaborator, so the second partner can read but not accept a quote.
+- Also fixed on the couple app: the builder header and the pending wishes no longer overlap or overflow at 360px.
+- Skipped G9: the owner asked to merge without a separate review. G10: release order is in the plan.

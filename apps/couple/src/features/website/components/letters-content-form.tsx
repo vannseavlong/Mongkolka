@@ -42,7 +42,7 @@ export function LettersContentForm({ section, onSaved }: { section: WebsiteSecti
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="flex max-h-[70vh] flex-col gap-4 overflow-y-auto pr-1">
-        <p className="text-sm text-muted-foreground">Leave a letter empty to show the wording in grey.</p>
+        <p className="text-sm text-muted-foreground">Leave a letter empty to show the wording in grey. The closing note in grey appears only on the Covenant template.</p>
         <TextRow control={form.control} name="gratitudeKh" placeholder={builtIn("Thanks", "kh")} label="Gratitude letter (Khmer)" rows={5} />
         <TextRow control={form.control} name="gratitudeEn" placeholder={builtIn("Thanks", "en")} label="Gratitude letter (English)" rows={5} />
         <TextRow control={form.control} name="apologyKh" placeholder={builtIn("Apology", "kh")} label="Apology note (Khmer)" rows={4} hint="For guests who did not get a printed invitation." />

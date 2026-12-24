@@ -8,7 +8,9 @@ const req = (headers: Record<string, string>, ip: string | undefined = PROXY) =>
 describe("clientIp", () => {
   it("uses Cloudflare's header on Render, for IPv4 and IPv6", () => {
     assert.equal(clientIp(req({ "cf-connecting-ip": "203.0.113.7" }), true), "203.0.113.7");
-    assert.equal(clientIp(req({ "cf-connecting-ip": " 2001:DB8::1 " }), true), "2001:db8::1");
+    for (const same of [" 2001:DB8::1 ", "2001:0db8:0:0:ffff:1:2:3"]) {
+      assert.equal(clientIp(req({ "cf-connecting-ip": same }), true), "2001:db8:0:0::/64");
+    }
   });
   it("falls back to the connection address when the header is missing or not one address", () => {
     for (const value of ["", "nonsense", "203.0.113.7, 198.51.100.1", "203.0.113.7:80", "999.1.1.1"]) {

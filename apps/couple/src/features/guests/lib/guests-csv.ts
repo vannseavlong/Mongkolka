@@ -61,7 +61,9 @@ export function csvCell(value: Cell): string {
 function keepAsText(text: string): string {
   const couldRun = /^\s*[=+\-@\uFF1D\uFF0B\uFF0D\uFF20]/.test(text) || /^[\t\r\n]/.test(text);
   const losesZero = /^0[\d\s]+$/.test(text);
-  return couldRun || losesZero ? `'${text}` : text;
+  // Where Excel splits on ";" (or a tab), what follows one starts a new cell, so the same mark goes there.
+  const safe = text.replace(/([;\t][\s"]*)(?=[=+\-@\uFF1D\uFF0B\uFF0D\uFF20])/g, "$1'");
+  return couldRun || losesZero ? `'${safe}` : safe;
 }
 
 /** "invited-in-person" to "Invited in person". */

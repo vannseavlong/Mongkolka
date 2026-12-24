@@ -58,6 +58,12 @@ export async function requireActiveCouple(req: CoupleRequest, res: Response, nex
     return;
   }
 
+  // Suspending changes only the couple row, so the login itself still looks active above.
+  if (couple.status === "suspended") {
+    res.status(403).json({ error: "Couple account is not active" });
+    return;
+  }
+
   if (!(await checkAssist(req, res, { coupleId: couple.couple_id as string, coupleStatus: couple.status }))) return;
 
   req.coupleActorSheetId = couple.actor_sheet_id as string;

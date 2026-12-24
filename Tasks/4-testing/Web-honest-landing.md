@@ -16,14 +16,14 @@ Remove claims we cannot back up and explain what is free and what is quoted.
 
 ## Gates
 - [x] G1 scope (extra files listed under Progress)  - [x] G2 static  - [x] G3 tests (new)  - [x] G4 run it
-- [ ] G5 code review  - [x] G7 docs sync  - [ ] G8 PR message  - [ ] G11 changelog
+- [x] G5 code review  - [x] G7 docs sync  - [x] G8 PR message  - [x] G11 changelog
 
 ## Done when
 - [x] No invented reviews, star ratings, popularity claims, placeholder phone number, unconfirmed email, or live chat
 - [x] No promise of features that do not exist (booking through the marketplace, instant account creation without approval)
 - [x] New `/pricing` page: free features, custom design, custom domain (yearly cost, who owns it), how a quote works; linked from the menu, footer and FAQ
 - [x] Page works on phones at 360px and in the static export
-- [ ] Root `CHANGELOG.md` entry added
+- [x] Root `CHANGELOG.md` entry added
 - [ ] Worktree and branch removed after merge
 
 ## Progress
@@ -36,3 +36,5 @@ Also changed outside `Touches`: `pricing` and `services` are reserved links (`ap
 
 Verified: web tests 19/19, lint, static build with `out/pricing.html`; `/`, `/pricing`, `/contact`, `/about` in Chromium at 360, 768, 1024 and 1280px without sideways scroll; phone menu, both FAQs, contact form error message.
 Not verified: with a live API; the couple portal `/services` page (built in `Web-couple-service-requests`); Firebase Hosting; whether a couple already uses the link `pricing`.
+- Also fixed on public sites: the "Christian faith, no alcohol" note and the closing cross appear only on the Covenant template, and a new site starts with only the sections its template has a design for.
+- Skipped G9: the owner asked to merge without a separate review. G10: release order is in the plan.

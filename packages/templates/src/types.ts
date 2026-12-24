@@ -160,7 +160,7 @@ export interface LettersContent {
   gratitudeEn?: string;
   apologyKh?: string;
   apologyEn?: string;
-  /** A closing note under the letters. Covenant has a built-in "no alcohol" note when empty. */
+  /** A closing note under the letters. Only the Covenant template has a built-in "no alcohol" note when empty. */
   noteKh?: string;
   noteEn?: string;
   /** Show no note at all. */
@@ -185,7 +185,7 @@ export interface MapContent {
   mapUrl?: string;
 }
 
-/** `note` section: a short message to guests (for example "no alcohol at this wedding"). Empty fields use the built-in note. */
+/** `note` section: a short message to guests (for example "no alcohol at this wedding"). When empty, only the Covenant template shows a built-in note; others show nothing. */
 export interface NoteContent {
   titleKh?: string;
   titleEn?: string;

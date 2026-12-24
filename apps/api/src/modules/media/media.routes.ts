@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { driveEnabled, driveRuntime } from "../../services/drive/drive.runtime.js";
+import { clientIp } from "../../utils/client-ip.js";
 import { RateLimiter } from "../../utils/rate-limit.js";
 import { createMediaCore } from "./media.core.js";
 
@@ -11,7 +12,7 @@ const PER_IP_PER_MINUTE = 600;
 
 mediaRouter.get("/:coupleId/:fileId", async (req, res) => {
   if (!driveEnabled()) return void res.status(404).end();
-  if (!limiter.hit(req.ip ?? "unknown", PER_IP_PER_MINUTE)) return void res.status(429).end();
+  if (!limiter.hit(clientIp(req), PER_IP_PER_MINUTE)) return void res.status(429).end();
 
   const rt = driveRuntime();
   let result;

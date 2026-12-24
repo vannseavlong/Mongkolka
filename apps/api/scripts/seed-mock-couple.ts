@@ -15,7 +15,6 @@ import { UsersService } from "../src/modules/users/users.service.js";
 import { UsersModel } from "../src/modules/users/users.model.js";
 import { CoupleProfileService } from "../src/modules/couple-profile/couple-profile.service.js";
 import { CoupleGuestsService } from "../src/modules/couple-guests/couple-guests.service.js";
-import { GuestWishesQueue } from "../src/modules/guest-wishes/guest-wishes.queue.js";
 import { CoupleWebsiteService } from "../src/modules/couple-website/couple-website.service.js";
 
 const EMAIL = "mock.couple@example.test";

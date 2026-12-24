@@ -34,6 +34,25 @@ describe("singleFileUpload", () => {
     f.set("file", file(5000), "a.png");
     assert.equal((await post(f)).status, 413);
   });
+  // Regression: this used to throw inside busboy and end the process, taking every site down with it.
+  it("keeps serving after uploads that go over the limit, by one byte or by many, one after another or at once", async () => {
+    const uncaught: unknown[] = [];
+    const onError = (err: unknown) => uncaught.push(err);
+    process.on("uncaughtExceptionMonitor", onError);
+    const send = async (n: number) => {
+      const f = new FormData();
+      f.set("file", file(n), "a.png");
+      return (await post(f)).status;
+    };
+    try {
+      for (const n of [1001, 1500, 60_000]) assert.equal(await send(n), 413, String(n));
+      assert.deepEqual(await Promise.all([send(5000), send(500), send(5000), send(500)]), [413, 200, 413, 200]);
+      assert.equal(await send(500), 200);
+    } finally {
+      process.off("uncaughtExceptionMonitor", onError);
+    }
+    assert.deepEqual(uncaught, []);
+  });
   it("rejects a declared Content-Length far over the cap before reading the body", async () => {
     const f = new FormData();
     f.set("file", file(200_000), "a.png");

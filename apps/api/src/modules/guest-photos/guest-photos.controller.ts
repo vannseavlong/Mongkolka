@@ -1,5 +1,6 @@
 import type { Request, Response } from "express";
 import type { CoupleRequest } from "../../middlewares/couple-context.middleware.js";
+import { clientIp } from "../../utils/client-ip.js";
 import { GuestPhotosService } from "./guest-photos.service.js";
 import { PHOTO_STATUSES, type PhotoStatus } from "./guest-photos.limits.js";
 
@@ -27,7 +28,7 @@ export const PublicGuestPhotosController = {
     const result = await GuestPhotosService.upload(req.params.slug as string, {
       body: req.body,
       mimeType: (header(req, "content-type") ?? "").split(";")[0]!.trim().toLowerCase(),
-      ip: req.ip ?? "unknown",
+      ip: clientIp(req),
       uploaderName: decodeHeader(header(req, "x-uploader-name")),
       uploaderToken: header(req, "x-uploader-token")?.slice(0, 64),
     });

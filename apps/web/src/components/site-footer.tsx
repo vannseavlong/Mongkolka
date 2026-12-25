@@ -37,8 +37,16 @@ export function SiteFooter() {
         </nav>
       </div>
 
-      <div className="mx-auto mt-10 max-w-6xl border-t border-primary-foreground/15 pt-6 text-xs text-primary-foreground/60">
-        © {new Date().getFullYear()} Mongkolka. Made with love in Cambodia.
+      <div className="mx-auto mt-10 flex max-w-6xl flex-col gap-3 border-t border-primary-foreground/15 pt-6 text-xs text-primary-foreground/60 sm:flex-row sm:items-center sm:justify-between">
+        <span>© {new Date().getFullYear()} Mongkolka. Made with love in Cambodia.</span>
+        <nav aria-label="Legal" className="flex gap-6">
+          <Link href="/privacy" className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-primary-foreground">
+            Privacy Policy
+          </Link>
+          <Link href="/terms" className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-primary-foreground">
+            Terms of Use
+          </Link>
+        </nav>
       </div>
     </footer>
   );

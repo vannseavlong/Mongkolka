@@ -21,7 +21,7 @@ Ask couples only for `drive.file` (the photos Mongkolka saves) and stop asking f
 3. **Preview, then owner's go-ahead.** The copy changes real couples' rows, so nothing is written before a yes to the preview.
 4. **Copy** each older photo into the same couple's Drive as a file the app creates. Keep the originals. Safe to run again: a photo already copied is skipped.
 5. **Check** that every copy opens through `/media` and matches the original's size and checksum, then replace the old address everywhere it is used (image library, website sections, guest photos, profile).
-6. **Only then remove** `drive.readonly` from `DRIVE_SCOPES`, and correct the sentence about it on the Storage page.
+6. **Only then remove** `drive.readonly` from `DRIVE_SCOPES`, and correct the sentences about it on the Storage page and in the Privacy Policy (`apps/web/src/app/privacy/page.tsx`).
 
 ## Gates
 - [ ] G1 scope  - [ ] G2 static  - [ ] G3 tests  - [ ] G4 run it

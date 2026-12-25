@@ -110,6 +110,11 @@ export const FAQS: FaqItem[] = [
     a: "Yes. Guests can switch the website between Khmer and English. Your own text, such as your story, appears as you wrote it.",
   },
   {
+    q: "Why does Mongkolka ask for my Google Drive?",
+    a: "To save your wedding photos in your own Drive, in a Mongkolka folder, and show them on your website. You choose whether to connect it, and you can disconnect at any time.",
+    link: { href: "/privacy", label: "Read our Privacy Policy" },
+  },
+  {
     q: "Can I plan together with my partner?",
     a: "Yes. Once your account is approved, invite your partner and you both see the same guests, budget and checklist.",
   },

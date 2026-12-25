@@ -6,6 +6,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./google-fonts": "./fonts/google-fonts.cjs",
     "./i18n": "./src/i18n.tsx",
     "./site-renderer": "./src/site-renderer.tsx",
     "./sections/*": "./src/sections/*.tsx",

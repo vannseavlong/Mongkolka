@@ -2,6 +2,13 @@
 
 Merges to `main` across all projects, newest first. Tags: `[Web]`/`[API]`/`[Admin]`. Format and rules: `Tasks/README.md`.
 
+## 2026-12-26 · [Web][API] fix: one unreadable photo no longer stops the website deploy
+- Owner: SNLRLONG
+- Task: `Tasks/4-testing/Web-share-previews.md`, `Tasks/4-testing/API-uploads-couple-drive-only.md`
+- Branch/PR: `claude/project-thread-m80nau`
+- What changed: when a listed couple's photo cannot be read, their shared link gets the default image and the build goes on with a warning. When Google refuses a couple's Drive connection while showing photos, the couple app now asks them to reconnect; before, it kept saying "Connected"
+- Needs: API (Render), then web deploy
+
 ## 2026-12-26 · [Web][API] feat(web): privacy policy and terms of use
 - Owner: SNLRLONG
 - Task: `Tasks/4-testing/Web-privacy-and-terms.md`

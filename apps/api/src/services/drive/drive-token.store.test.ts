@@ -32,6 +32,8 @@ describe("drive errors", () => {
     assert.ok(isRevokedGrant(new Error("invalid_grant")));
     assert.ok(isRevokedGrant({ response: { data: { error: "invalid_grant" } } }));
     assert.ok(isRevokedGrant(new DriveNotConnectedError("c")));
+    assert.ok(isRevokedGrant({ response: { data: { error: "unauthorized_client" } } }));
+    assert.ok(!isRevokedGrant(new Error("invalid_client")), "our own settings, not the couple's connection");
     assert.ok(!isRevokedGrant(new Error("rate limit exceeded")));
   });
   it("recognises a missing file", () => {

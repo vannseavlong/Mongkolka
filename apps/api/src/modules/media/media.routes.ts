@@ -10,14 +10,22 @@ export const mediaRouter = Router();
 const limiter = new RateLimiter(60_000);
 const PER_IP_PER_MINUTE = 600;
 
+/** Built on first use and kept: it remembers which couples it is already marking as disconnected. */
+let core: ReturnType<typeof createMediaCore> | undefined;
+function serveMedia() {
+  if (core) return core;
+  const rt = driveRuntime();
+  core = createMediaCore({ drive: rt.gateway, isConnected: rt.isConnected, markNeedsReconnect: rt.markNeedsReconnect });
+  return core;
+}
+
 mediaRouter.get("/:coupleId/:fileId", async (req, res) => {
   if (!driveEnabled()) return void res.status(404).end();
   if (!limiter.hit(clientIp(req), PER_IP_PER_MINUTE)) return void res.status(429).end();
 
-  const rt = driveRuntime();
   let result;
   try {
-    result = await createMediaCore({ drive: rt.gateway, isConnected: rt.isConnected })(
+    result = await serveMedia()(
       req.params.coupleId as string,
       req.params.fileId as string,
       req.headers["if-none-match"],

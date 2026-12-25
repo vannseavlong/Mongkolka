@@ -12,13 +12,14 @@ function field(err: unknown, name: string): unknown {
 
 /**
  * True when Google says the couple's grant is gone (revoked access, expired or removed refresh
- * token). lsdb does not type these errors, so match what googleapis surfaces.
+ * token, or one issued to an earlier OAuth client). `invalid_client` is not that: it means our own Google settings are
+ * wrong, and reconnecting would not help. lsdb does not type these errors, so match what googleapis surfaces.
  */
 export function isRevokedGrant(err: unknown): boolean {
   if (err instanceof DriveNotConnectedError) return true;
   const response = field(err, "response") as { data?: { error?: unknown } } | undefined;
   const text = [field(err, "message"), response?.data?.error].filter((v) => typeof v === "string").join(" ");
-  return /invalid_grant|invalid_client|unauthorized_client|Token has been expired or revoked/i.test(text);
+  return /invalid_grant|unauthorized_client|Token has been expired or revoked/i.test(text);
 }
 
 /**

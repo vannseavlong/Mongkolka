@@ -6,16 +6,18 @@ import { createMediaCore } from "./media.core.js";
 const FILE = "1AbCdEfGhIjKlMnOp";
 
 /** couple "a" owns FILE; any other couple's token cannot see it, like a real drive.file grant. */
-function setup(mime = "image/jpeg") {
+function setup(mime = "image/jpeg", driveError?: Error) {
   const reads: string[] = [];
+  const flagged: string[] = [];
   const serve = createMediaCore({
     isConnected: async (c) => c === "a" || c === "b",
+    markNeedsReconnect: async (c) => { flagged.push(c); },
     drive: {
-      async stat(c, id) { return c === "a" && id === FILE ? { mimeType: mime, size: 3, etag: "md5x" } : null; },
+      async stat(c, id) { if (driveError) throw driveError; return c === "a" && id === FILE ? { mimeType: mime, size: 3, etag: "md5x" } : null; },
       async read(c, id) { reads.push(`${c}/${id}`); return Readable.from([Buffer.from("abc")]); },
     },
   });
-  return { serve, reads };
+  return { serve, reads, flagged };
 }
 
 describe("media core", () => {
@@ -36,6 +38,19 @@ describe("media core", () => {
     const { serve, reads } = setup();
     assert.equal((await serve("b", FILE)).status, 404);
     assert.equal(reads.length, 0);
+  });
+
+  it("marks the couple as disconnected, once, when Google refuses their connection", async () => {
+    const { serve, flagged } = setup("image/jpeg", new Error("invalid_grant"));
+    const results = await Promise.all([serve("a", FILE), serve("a", FILE), serve("a", FILE)]);
+    assert.deepEqual(results.map((r) => r.status), [404, 404, 404]);
+    assert.deepEqual(flagged, ["a"]);
+  });
+
+  it("does not blame the couple for a passing Drive error", async () => {
+    const { serve, flagged } = setup("image/jpeg", new Error("rate limit exceeded"));
+    await assert.rejects(serve("a", FILE), /rate limit/);
+    assert.equal(flagged.length, 0);
   });
 
   it("404s unknown ids, unconnected couples, malformed ids and non-image files", async () => {

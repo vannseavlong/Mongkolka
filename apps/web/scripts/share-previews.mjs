@@ -50,18 +50,28 @@ async function copyImage(slug, photo, apiUrl, siteUrl) {
   return { url: `${siteUrl}/share/${name}`, mime: "image/jpeg", width: SHARE_WIDTH, height: SHARE_HEIGHT };
 }
 
+/** One couple's photo that cannot be read must not hold back the whole website, so the link then shows the default image. */
+async function imageOrDefault(slug, photo, apiUrl, siteUrl) {
+  if (!photo) return { note: " (no hero photo, default image kept)" };
+  try {
+    return { image: await copyImage(slug, photo, apiUrl, siteUrl), note: "" };
+  } catch (err) {
+    console.warn(`share preview WARNING: ${slug}: ${err instanceof Error ? err.message : err}`);
+    return { note: " (photo could not be read, default image used until the next deploy)" };
+  }
+}
+
 async function writePreview(slug, shell, apiUrl, siteUrl) {
   if (!isShareableSlug(slug)) throw new Error("not a couple slug");
   const target = join(out, `${slug}.html`);
   if (existsSync(target) && !readFileSync(target, "utf8").includes(GENERATED_MARK)) throw new Error("a page of the app already uses this name");
   const res = await get(`${apiUrl}/public/api/site/${slug}`);
-  if (res.status === 404) throw new Error("no published site with this slug");
+  if (res.status === 404) return console.warn(`share preview WARNING: ${slug}: no published site with this slug, skipped`);
   if (!res.ok) throw new Error(`API returned ${res.status}`);
   const site = await res.json();
-  const photo = sharePhotoUrl(site);
-  const image = photo ? await copyImage(slug, photo, apiUrl, siteUrl) : undefined;
+  const { image, note } = await imageOrDefault(slug, sharePhotoUrl(site), apiUrl, siteUrl);
   writeFileSync(target, withSharePreview(shell, { ...shareText(site.couple), url: `${siteUrl}/${slug}`, image }));
-  console.log(`share preview: ${slug}${image ? "" : " (no hero photo, default image kept)"}`);
+  console.log(`share preview: ${slug}${note}`);
 }
 
 const slugs = listedSlugs();
@@ -85,5 +95,5 @@ for (const slug of slugs) {
     console.error(`share preview FAILED: ${slug}: ${err instanceof Error ? err.message : err}`);
   }
 }
-// A failure stops the build, so a deploy never silently loses a couple's preview.
+// Only a wrong list or an API that does not answer stops the build: then every preview would be lost, and trying again helps.
 if (failed > 0) process.exit(1);

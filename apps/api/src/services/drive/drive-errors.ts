@@ -21,6 +21,17 @@ export function isRevokedGrant(err: unknown): boolean {
   return /invalid_grant|invalid_client|unauthorized_client|Token has been expired or revoked/i.test(text);
 }
 
+/**
+ * True when Google will not let this app add files to a folder: one it can see but did not create (for example one
+ * made under an earlier OAuth client), or one that is gone. A full Drive or a rate limit is not that.
+ */
+export function isFolderRefused(err: unknown): boolean {
+  if (isNotFound(err)) return true;
+  const errors = field(field(field(field(err, "response"), "data"), "error"), "errors");
+  const reasons = Array.isArray(errors) ? errors.map((e) => field(e, "reason")) : [];
+  return reasons.some((r) => r === "appNotAuthorizedToFile" || r === "insufficientFilePermissions" || r === "insufficientParentPermissions");
+}
+
 /** True when the Drive file is simply not there (deleted by the couple, or never ours). */
 export function isNotFound(err: unknown): boolean {
   return field(err, "code") === 404 || field(err, "status") === 404;

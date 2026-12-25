@@ -24,5 +24,6 @@ Save every uploaded photo in the couple's own Google Drive (owner, 2026-12-24). 
 - [x] Any other Drive error is reported, not hidden by a copy on the server
 - [x] The platform Drive driver and its public route are gone
 - [x] The portal asks to connect Drive before uploading, on Storage, the image library and the Guestbook page
+- [x] When Google refuses the existing `Mongkolka` folder, the photo is saved in a `Mongkolka photos` folder in the same Drive
 - [ ] Upload, view, restart and delete checked with a real couple Drive on the live server
 - [x] Root `CHANGELOG.md` entry added

@@ -1,5 +1,5 @@
 import type { PhotoStorage } from "../storage/storage.types.js";
-import { DriveNotConnectedError, isNotFound, isRevokedGrant } from "./drive-errors.js";
+import { DriveNotConnectedError, isFolderRefused, isNotFound, isRevokedGrant } from "./drive-errors.js";
 import type { DriveGateway } from "./drive.gateway.js";
 import { buildMediaUrl, parseMediaUrl } from "./media-url.js";
 
@@ -14,11 +14,14 @@ export interface CoupleStorageDeps {
   log?: (msg: string, err?: unknown) => void;
 }
 
-/** `couples/<id>/assets/x.jpg` -> `Mongkolka/assets`; keys without that shape land in `Mongkolka`. */
-export function driveFolderFor(key: string): string {
+/** Used when Google does not let the app add to the couple's `Mongkolka` folder; the app then creates this one itself. */
+const SPARE_ROOT = "Mongkolka photos";
+
+/** `couples/<id>/assets/x.jpg` -> `<root>/assets`; keys without that shape land in the root. */
+export function driveFolderFor(key: string, root = "Mongkolka"): string {
   const parts = key.split("/");
   const sub = parts[0] === "couples" && parts.length >= 4 ? parts[2] : parts.length >= 3 ? parts[1] : undefined;
-  return sub ? `Mongkolka/${sub}` : "Mongkolka";
+  return sub ? `${root}/${sub}` : root;
 }
 
 export function createCoupleStorage(d: CoupleStorageDeps): PhotoStorage {
@@ -29,11 +32,10 @@ export function createCoupleStorage(d: CoupleStorageDeps): PhotoStorage {
     async put(key, body, mimeType) {
       if (!(await d.isConnected(d.coupleId))) throw new DriveNotConnectedError(d.coupleId);
       try {
-        const fileId = await d.drive.upload(d.coupleId, {
-          filename: key.split("/").pop() ?? key,
-          mimeType,
-          folder: driveFolderFor(key),
-          body,
+        const file = { filename: key.split("/").pop() ?? key, mimeType, body };
+        const fileId = await d.drive.upload(d.coupleId, { ...file, folder: driveFolderFor(key) }).catch((err: unknown) => {
+          if (!isFolderRefused(err)) throw err;
+          return d.drive.upload(d.coupleId, { ...file, folder: driveFolderFor(key, SPARE_ROOT) });
         });
         return buildMediaUrl(d.publicApiUrl, d.coupleId, fileId);
       } catch (err) {

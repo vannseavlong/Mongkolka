@@ -2,6 +2,13 @@
 
 Merges to `main` across all projects, newest first. Tags: `[Web]`/`[API]`/`[Admin]`. Format and rules: `Tasks/README.md`.
 
+## 2026-12-25 · [API] fix(storage): use a new Drive folder when Google refuses the old one
+- Owner: SNLRLONG
+- Task: `Tasks/4-testing/API-uploads-couple-drive-only.md`
+- Branch/PR: `claude/project-thread-m80nau`
+- What changed: when Google does not let the app add to a couple's existing `Mongkolka` folder, the photo is saved in `Mongkolka photos` in the same Drive instead of being refused
+- Needs: API (Render). Not checked with a real couple Drive
+
 ## 2026-12-24 · [API][Web] feat(storage): photos go only to the couple's own Google Drive
 - Owner: SNLRLONG
 - Task: `Tasks/4-testing/API-uploads-couple-drive-only.md`

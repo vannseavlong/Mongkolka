@@ -1,6 +1,6 @@
 # Photo storage
 
-Every uploaded photo (a couple's website images and their guests' photos) is saved in **the couple's own Google Drive**, in a `Mongkolka` folder. Nothing goes to the platform's Drive (owner decision, 2026-12-24).
+Every uploaded photo (a couple's website images and their guests' photos) is saved in **the couple's own Google Drive**, in a `Mongkolka` folder (or `Mongkolka photos`, when Google does not let the app add to an older `Mongkolka` folder). Nothing goes to the platform's Drive (owner decision, 2026-12-24).
 
 | Situation | What happens to a new photo |
 |---|---|

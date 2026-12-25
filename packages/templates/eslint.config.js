@@ -15,4 +15,10 @@ export default [
       "react-hooks": { rules: { "exhaustive-deps": checksNothing } },
     },
   },
+  {
+    // Build-time Node files, not browser code. next/font loads google-fonts.cjs with require().
+    files: ["fonts/*.{cjs,mjs}"],
+    languageOptions: { globals: { Buffer: "readonly", console: "readonly", fetch: "readonly", module: "writable", process: "readonly", require: "readonly", __dirname: "readonly" } },
+    rules: { "@typescript-eslint/no-require-imports": "off" },
+  },
 ];

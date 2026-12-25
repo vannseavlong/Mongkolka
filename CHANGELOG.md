@@ -2,6 +2,13 @@
 
 Merges to `main` across all projects, newest first. Tags: `[Web]`/`[API]`/`[Admin]`. Format and rules: `Tasks/README.md`.
 
+## 2026-12-25 · [Web] build(fonts): keep the Google fonts in the repo
+- Owner: SNLRLONG
+- Task: `Tasks/4-testing/Web-fonts-in-repo.md`
+- Branch/PR: `claude/project-thread-m80nau`
+- What changed: web and couple builds read the fonts from `packages/templates/fonts` instead of downloading them, so a bad answer from Google no longer stops a build. Same files and CSS as before. A new font must be stored first with `update.mjs` in that folder
+- Needs: nothing. Relies on a `next/font` setting that Next does not document, so check it when upgrading Next. Not run on Windows
+
 ## 2026-12-25 · [API] fix(storage): use a new Drive folder when Google refuses the old one
 - Owner: SNLRLONG
 - Task: `Tasks/4-testing/API-uploads-couple-drive-only.md`

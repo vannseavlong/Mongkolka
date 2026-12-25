@@ -20,6 +20,7 @@ import { Button } from "@mongkolka/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@mongkolka/ui/card";
 import { Skeleton } from "@mongkolka/ui/skeleton";
 import { GoogleIcon } from "@/components/google-icon";
+import { PRIVACY_URL } from "@/lib/site-url";
 import { useIsAssisting } from "@/features/assist/lib/use-assist-session";
 import { driveResultMessage } from "../lib/drive-result";
 import { useDriveConnection } from "../lib/use-drive-connection";
@@ -41,7 +42,12 @@ const WHAT_IS_STORED = (
   <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-muted-foreground">
     <li>Photos you add to your website and photos your guests share are saved in a “Mongkolka” folder in your Drive.</li>
     <li>Mongkolka uses only the photos saved there. Google also asks you to allow viewing your Drive, so that photos from earlier uploads keep showing.</li>
-    <li>You can disconnect at any time.</li>
+    <li>
+      You can disconnect at any time.{" "}
+      <a href={PRIVACY_URL} target="_blank" rel="noreferrer" className="font-medium text-foreground underline underline-offset-2">
+        How we use your Google data
+      </a>
+    </li>
   </ul>
 );
 

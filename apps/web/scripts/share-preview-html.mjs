@@ -3,7 +3,7 @@ import { resolveHeroPhoto } from "../../../packages/templates/src/hero-photo.ts"
 
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 // Routes and files of the web app itself: a couple page must never overwrite them.
-const OWN_PAGES = new Set(["_", "404", "index", "about", "contact", "marketplace", "templates"]);
+const OWN_PAGES = new Set(["_", "404", "index", "about", "contact", "marketplace", "pricing", "privacy", "templates", "terms"]);
 
 export const isShareableSlug = (slug) => slug.length >= 3 && slug.length <= 40 && SLUG.test(slug) && !OWN_PAGES.has(slug);
 

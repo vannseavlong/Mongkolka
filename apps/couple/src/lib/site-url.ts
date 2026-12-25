@@ -15,6 +15,10 @@ export function siteOrigin(slug: string): string {
   return `${PROTOCOL}://${siteHost(slug)}`;
 }
 
+/** The privacy policy and terms live on the main site. */
+export const PRIVACY_URL = `${PROTOCOL}://${ROOT_DOMAIN}/privacy`;
+export const TERMS_URL = `${PROTOCOL}://${ROOT_DOMAIN}/terms`;
+
 /** Full-page preview of a template, e.g. "https://mongkolka.web.app/templates/preview/grace". */
 export function templatePreviewUrl(slug: string): string {
   return `${PROTOCOL}://${ROOT_DOMAIN}/templates/preview/${slug}`;

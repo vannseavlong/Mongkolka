@@ -17,5 +17,5 @@ test("template and marketplace pages", () => {
   assert.equal(devRewrite("/marketplace"), "/marketplace");
 });
 test("static pages, files and Next internals are untouched", () => {
-  for (const p of ["/", "/about", "/contact", "/pricing", "/_next/static/x.js", "/_next/webpack-hmr", "/templates/covenant/hero.webp", "/favicon.ico", "/demo/other/deep"]) assert.equal(devRewrite(p), p, p);
+  for (const p of ["/", "/about", "/contact", "/pricing", "/privacy", "/terms", "/_next/static/x.js", "/_next/webpack-hmr", "/templates/covenant/hero.webp", "/favicon.ico", "/demo/other/deep"]) assert.equal(devRewrite(p), p, p);
 });

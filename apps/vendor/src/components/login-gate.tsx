@@ -13,6 +13,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@mongkolka/ui/input";
 import { Alert, AlertDescription } from "@mongkolka/ui/alert";
 import { getToken, setToken } from "@/lib/auth";
+import { PRIVACY_URL, TERMS_URL } from "@/lib/legal-urls";
 import { api, ApiError, googleLoginUrl } from "@/lib/api";
 import { AuthShell } from "@/components/auth-shell";
 import { GoogleIcon } from "@/components/google-icon";
@@ -153,7 +154,15 @@ export function LoginGate() {
       </Button>
 
       <p className="text-muted-foreground text-center text-xs text-balance">
-        By continuing, you agree to our Terms of Use and Privacy Policy.
+        By continuing, you agree to our{" "}
+        <a href={TERMS_URL} target="_blank" rel="noreferrer" className="underline underline-offset-4">
+          Terms of Use
+        </a>{" "}
+        and{" "}
+        <a href={PRIVACY_URL} target="_blank" rel="noreferrer" className="underline underline-offset-4">
+          Privacy Policy
+        </a>
+        .
       </p>
     </AuthShell>
   );

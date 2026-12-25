@@ -58,6 +58,8 @@ export const RESERVED_SLUGS: ReadonlySet<string> = new Set([
   "contact",
   "marketplace",
   "pricing",
+  "privacy",
+  "terms",
   "services",
   "_next",
   "favicon",

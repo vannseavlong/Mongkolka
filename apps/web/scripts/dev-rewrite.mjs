@@ -2,7 +2,7 @@
 // Under `output: "export"` Next's dev server insists every dynamic URL is listed in generateStaticParams(), and
 // next.config rewrites do not get around that check, so the rewrite happens in front of Next instead.
 
-const TOP_LEVEL = new Set(["_", "_next", "about", "contact", "marketplace", "pricing", "templates", "api", "favicon.ico"]);
+const TOP_LEVEL = new Set(["_", "_next", "about", "contact", "marketplace", "pricing", "privacy", "terms", "templates", "api", "favicon.ico"]);
 
 /** The path Next should serve for a browser path, or the same path when it needs no rewrite. */
 export function devRewrite(pathname) {

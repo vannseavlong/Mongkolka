@@ -2,6 +2,13 @@
 
 Merges to `main` across all projects, newest first. Tags: `[Web]`/`[API]`/`[Admin]`. Format and rules: `Tasks/README.md`.
 
+## 2026-12-26 · [Web][API] feat(web): privacy policy and terms of use
+- Owner: SNLRLONG
+- Task: `Tasks/4-testing/Web-privacy-and-terms.md`
+- Branch/PR: `claude/project-thread-m80nau`
+- What changed: new `/privacy` and `/terms` pages, linked from the footer, sign-in pages and the couple Storage page; the home page explains why Google Drive is asked for. `privacy` and `terms` are reserved website addresses
+- Needs: owner reads both pages, then deploy web, couple and vendor
+
 ## 2026-12-25 · [Web] build(fonts): keep the Google fonts in the repo
 - Owner: SNLRLONG
 - Task: `Tasks/4-testing/Web-fonts-in-repo.md`
